@@ -82,3 +82,4 @@ Unity에서 더 지키는 것:
 ## 작업 확인
 
 - 코드를 고친 뒤에는 Unity Console에 컴파일 오류가 없는지 확인한다.
+- `main`에 `Assets/01_Script/**/*.cs` 변경이 push되면 `.github/workflows/gemini-commit-review.yml`이 Gemini로 커밋을 리뷰한다. 리뷰 기준은 `Docs/CodeReviewGuide.md`(`GEMINI.md`에서 불러옴)이며, 프로젝트 규칙을 바꾸면 이 문서도 함께 맞춘다.
