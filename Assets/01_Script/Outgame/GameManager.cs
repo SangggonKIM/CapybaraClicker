@@ -16,7 +16,23 @@ public class GameManager : SingletonBehaviour<GameManager>
 
     public void AddGold(double amount)
     {
+        // 음수는 받지 않는다
+        if (amount <= 0) return;
+
         // 골드를 더한다
         _gold += amount;
+
+        Debug.Log($"Gold: {_gold}");
+    }
+
+    public bool TrySpendGold(double amount)
+    {
+        // 음수이거나 골드가 모자라면 쓰지 않는다
+        if (amount < 0 || _gold < amount)
+        {
+            return false;
+        }
+
+        return true;
     }
 }
