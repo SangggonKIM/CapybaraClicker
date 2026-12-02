@@ -1,0 +1,32 @@
+using TMPro;
+using UnityEngine;
+
+// 골드와 젬이 바뀔 때만 화면의 재화 글자를 다시 그리는 UI
+public class UI_Currency : MonoBehaviour
+{
+    [SerializeField] private TextMeshProUGUI _goldText;
+    [SerializeField] private TextMeshProUGUI _gemText;
+
+    private void Start()
+    {
+        // 재화 변경 알림을 구독하고 처음 값을 그린다
+        GameManager.Instance.OnCurrencyChanged += Refresh;
+        Refresh();
+    }
+
+    private void OnDestroy()
+    {
+        // 매니저가 아직 있으면 구독을 해제한다
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.OnCurrencyChanged -= Refresh;
+        }
+    }
+
+    private void Refresh()
+    {
+        // 골드와 젬 글자를 바꾼다
+        _goldText.text = GameManager.Instance.Gold.ToString("N0");
+        _gemText.text = GameManager.Instance.Gem.ToString("N0");
+    }
+}
