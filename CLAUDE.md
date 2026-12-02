@@ -77,6 +77,8 @@ Unity에서 더 지키는 것:
 
 - 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다.
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
+- 싱글톤은 `_instance` 필드와 중복 검사를 클래스마다 직접 쓰지 말고 `SingletonBehaviour<T>`(`Assets/01_Script/Core/SingletonBehaviour.cs`)를 상속한다. 예: `public class GameManager : SingletonBehaviour<GameManager>`
+  - 자식에서 `Awake`나 `OnDestroy`가 필요하면 `protected override`로 쓰고 먼저 `base.Awake()`, `base.OnDestroy()`를 부른다. 이 둘은 `private` 규칙의 예외다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 
 ## 커밋

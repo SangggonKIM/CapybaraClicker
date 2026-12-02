@@ -63,6 +63,8 @@ Microsoft .NET 코딩 컨벤션을 따른다.
 
 * 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드를 쓰지 않는다.
 * `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
+* 싱글톤은 `SingletonBehaviour<T>`(`Assets/01_Script/Core/SingletonBehaviour.cs`)를 상속해서 만든다. `_instance` 필드와 중복 검사를 클래스 안에 직접 작성한 싱글톤이 있으면 지적한다.
+* `SingletonBehaviour<T>`를 상속한 클래스가 `Awake`나 `OnDestroy`를 `protected override`로 덮어쓸 때 `base.Awake()`, `base.OnDestroy()`를 부르지 않으면 인스턴스가 등록되거나 해제되지 않으므로 High로 지적한다. 이 덮어쓰기는 `private` 규칙의 예외다.
 * 클래스 위에 무엇을 하는 클래스인지 한국어 주석 한 줄, 메서드 안에는 단계마다 한국어 주석 한 줄이 있는지 확인한다.
 
 ### 입력과 UI
