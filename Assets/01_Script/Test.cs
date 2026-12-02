@@ -2,13 +2,10 @@ using UnityEngine;
 
 public class Test : MonoBehaviour
 {
+    private int _score = 0;
+
     private void Start()
     {
-        
-    }
-
-    private void Update()
-    {
-        
+        Debug.Log(_score);
     }
 }

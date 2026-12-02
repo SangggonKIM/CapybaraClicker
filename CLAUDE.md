@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Unity 6000.3.22f1, URP 2D Renderer (`Assets/Settings/Renderer2D.asset`).
 - UI 기준 해상도는 1080×2400이다 (HUD·UI_Login 프리팹의 Canvas Scaler, Scale With Screen Size, Match 0.5).
-- 씬은 `Assets/01_Scenes/SampleScene.unity` 하나이며, 빌드 설정에 등록된 유일한 씬이다.
+- 씬은 `Assets/00_Scene/GameScene.unity` 하나다.
 - 빌드·테스트용 커맨드라인 명령은 정해진 것이 없다. 실행과 확인은 Unity Editor에서 한다.
 
 ## 범위
@@ -32,7 +32,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 파일 자리
 
-- 새 에셋은 `Assets` 아래의 기존 번호 폴더(`01_Scenes`, `02_Prefab`, `03_Sprite`, `04_Animation`, `05_Audio`, `06_Font`, `07_Scripts`)에 둔다. 스크립트는 `Assets/07_Scripts`에 둔다.
+- 새 에셋은 `Assets` 아래의 기존 번호 폴더(`00_Scene`, `01_Script`, `02_Prefab`, `03_Sprite`, `04_Animation`, `05_Audio`, `06_Font`, `07_Data`)에 둔다. 스크립트는 `Assets/01_Script`, 기획 값은 `Assets/07_Data`에 둔다.
+- `.editorconfig`의 코드 스타일 규칙은 `Assets/01_Script` 아래 `.cs`에만 적용된다. 검사용 프로젝트 `Tools/Lint/Lint.csproj`도 같은 폴더만 컴파일 대상으로 잡는다.
 - 프리팹은 `Assets/02_Prefab`의 `Ingame`(Stage, Capybara, Duck, DamageFloater)과 `UI`(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)로 나뉜다.
 - `Assets/04_Animation`의 클립과 Animator Controller(Capybara, Duck)는 요청 없이 고치지 않는다.
 - Capybara 프리팹은 루트에 Box Collider 2D가 있고, 자식 `Visual`에 Sprite Renderer와 Animator가 있다.
@@ -41,7 +42,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 씬 Hierarchy
 
-묶음용 빈 오브젝트 `--- Manager ---`, `--- Click ---`, `--- Game ---`, `--- UI ---`, `--- Sound ---`로 나뉜다. 새 오브젝트도 맞는 묶음 아래에 둔다.
+GameScene은 묶음용 빈 오브젝트 `--- Manager ---`, `--- Click ---`, `--- Game ---`, `--- UI ---`, `--- Sound ---`로 나뉜다. 새 오브젝트도 맞는 묶음 아래에 둔다.
 
 - 묶음 밖: Main Camera, Global Light 2D
 - `--- Game ---`: Stage, Capybara, Duck 프리팹 인스턴스
