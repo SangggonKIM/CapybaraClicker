@@ -37,6 +37,6 @@ public class AutoClicker : MonoBehaviour
 
         // 시간을 되돌리고 카피바라를 때린다
         _elapsed = 0f;
-        _capybara.Hit(1);
+        _capybara.Hit(GameManager.Instance.AutoPower);
     }
 }
