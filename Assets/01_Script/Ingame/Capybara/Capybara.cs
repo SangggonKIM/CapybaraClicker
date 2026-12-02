@@ -11,12 +11,14 @@ public class Capybara : MonoBehaviour
     // 그리고 이 모든 것은 상호작용에 의해서 이루어지는것
     public void Click()
     {
-
     }
 
     public void Hit(double damage)
     {
         // 콘솔에 대미지를 남긴다
         Debug.Log($"카피바라를 때렸다! 대미지 {damage}");
+
+        // 대미지만큼 골드를 얻는다
+        GameManager.Instance.AddGold(damage);
     }
 }
