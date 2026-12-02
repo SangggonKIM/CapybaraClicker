@@ -6,6 +6,12 @@ public class Clicker : MonoBehaviour
 {
     private void Update()
     {
+        // 클릭을 처리한다
+        HandleClick();
+    }
+
+    private void HandleClick()
+    {
         // 이번 프레임에 누름이 끝났는지 확인한다
         if (!TryGetReleasedScreenPosition(out Vector2 screenPosition))
         {

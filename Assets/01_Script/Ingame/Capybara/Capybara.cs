@@ -16,6 +16,7 @@ public class Capybara : MonoBehaviour
 
     public void Hit(double damage)
     {
+        // 콘솔에 대미지를 남긴다
         Debug.Log($"카피바라를 때렸다! 대미지 {damage}");
     }
 }
