@@ -65,6 +65,9 @@ Microsoft .NET 코딩 컨벤션을 따른다.
 * `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
 * 싱글톤은 `SingletonBehaviour<T>`(`Assets/01_Script/Core/SingletonBehaviour.cs`)를 상속해서 만든다. `_instance` 필드와 중복 검사를 클래스 안에 직접 작성한 싱글톤이 있으면 지적한다.
 * `SingletonBehaviour<T>`를 상속한 클래스가 `Awake`나 `OnDestroy`를 `protected override`로 덮어쓸 때 `base.Awake()`, `base.OnDestroy()`를 부르지 않으면 인스턴스가 등록되거나 해제되지 않으므로 High로 지적한다. 이 덮어쓰기는 `private` 규칙의 예외다.
+* 매니저는 UI를 모른다. 매니저 클래스가 UI 클래스나 TextMeshPro 같은 UI 타입을 참조하거나 UI 갱신 메서드를 직접 부르면 Medium으로 지적한다.
+* 매니저의 데이터 변경은 `public event Action` 이벤트(예: `OnCurrencyChanged`)로 알리고, UI는 이를 구독해 바뀔 때만 갱신해야 한다. UI가 `Update`에서 매 프레임 값을 다시 그리면 지적한다.
+* UI가 구독한 이벤트를 `OnDestroy`(또는 `OnDisable`)에서 해제하지 않으면 파괴된 오브젝트 참조로 예외가 날 수 있으므로 High로 지적한다.
 * 클래스 위에 무엇을 하는 클래스인지 한국어 주석 한 줄, 메서드 안에는 단계마다 한국어 주석 한 줄이 있는지 확인한다.
 
 ### 입력과 UI
