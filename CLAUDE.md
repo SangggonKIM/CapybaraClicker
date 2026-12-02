@@ -79,6 +79,17 @@ Unity에서 더 지키는 것:
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 
+## 커밋
+
+Git 훅은 Husky.Net(`dotnet-tools.json`, `core.hooksPath = .husky`)으로 걸려 있다. 훅을 `--no-verify`로 건너뛰지 않는다.
+
+- 커밋 메시지 제목은 `type: 설명` 형식이어야 한다. 형식이 다르면 `.husky/commit-msg`가 커밋을 막는다.
+  - 허용 type: `asset`, `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`
+  - `type(범위): 설명`, `type!: 설명` 형태도 통과한다.
+- 기존 커밋처럼 설명은 한국어로 쓰고, 한 줄 띄운 뒤 본문에 무엇을 바꿨는지 한국어 문장으로 적는다.
+  - 예: `feat: 카피바라 클릭 추가` / 본문 `카피바라를 누르면 골드를 얻도록 했습니다.`
+- `.husky/pre-commit`은 `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`을 실행한다. `Assets/01_Script` 코드가 `.editorconfig` 규칙을 어기면 커밋이 막힌다.
+
 ## 작업 확인
 
 - 코드를 고친 뒤에는 Unity Console에 컴파일 오류가 없는지 확인한다.
