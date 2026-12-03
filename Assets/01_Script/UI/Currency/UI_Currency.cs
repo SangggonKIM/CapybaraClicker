@@ -25,8 +25,8 @@ public class UI_Currency : MonoBehaviour
 
     private void Refresh()
     {
-        // 골드와 젬 글자를 바꾼다
-        _goldText.text = GameManager.Instance.Gold.ToString("N0");
+        // 골드는 큰 숫자를 줄여 적고 젬은 그대로 적는다
+        _goldText.text = GameManager.Instance.Gold.ToFormattedString();
         _gemText.text = GameManager.Instance.Gem.ToString("N0");
     }
 }
