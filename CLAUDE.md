@@ -89,6 +89,7 @@ Unity에서 더 지키는 것:
 Git 훅은 Husky.Net(`dotnet-tools.json`, `core.hooksPath = .husky`)으로 걸려 있다. 훅을 `--no-verify`로 건너뛰지 않는다.
 
 - 기능 개발은 항상 `main` 브랜치에서 진행한다. 별도 브랜치를 만들지 않고 `main`에 바로 커밋하고 push한다.
+- 변경사항이 많으면 한 커밋에 몰아넣지 않고 의미 있는 작업 단위로 나눠 커밋한다. 한 커밋에는 한 가지 목적의 변경만 담고, 그 변경에 딸린 씬·프리팹·`.meta`는 같은 커밋에 둔다.
 
 - 커밋 메시지 제목은 `type: 설명` 형식이어야 한다. 형식이 다르면 `.husky/commit-msg`가 커밋을 막는다.
   - 허용 type: `asset`, `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`
