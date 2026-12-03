@@ -28,7 +28,6 @@ public class GameManager : SingletonBehaviour<GameManager>
 
         // 골드를 더한다
         _gold += amount;
-        Debug.Log($"Gold: {_gold}");
 
         // 재화가 바뀌었다고 알린다
         OnCurrencyChanged?.Invoke();
