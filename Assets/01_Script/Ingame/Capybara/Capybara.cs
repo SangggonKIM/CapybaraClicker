@@ -10,13 +10,11 @@ public class Capybara : MonoBehaviour
     // 3. 스페이스바:   클릭
     // 그리고 이 모든 것은 상호작용에 의해서 이루어지는것
 
-    private FlashFeedback _flashFeedback;
-    private ScaleFeedback _scaleFeedback;
+    private IFeedback[] _feedbacks;
 
     private void Awake()
     {
-        _flashFeedback = GetComponentInChildren<FlashFeedback>();
-        _scaleFeedback = GetComponentInChildren<ScaleFeedback>();
+        _feedbacks = GetComponentsInChildren<IFeedback>();
     }
 
     public void Hit(double damage)
@@ -27,7 +25,15 @@ public class Capybara : MonoBehaviour
         // 대미지만큼 골드를 얻는다
         GameManager.Instance.AddGold(damage);
 
-        _flashFeedback.PlayFlash();
-        _scaleFeedback.PlayScale();
+        foreach (var feedback in _feedbacks)
+        {
+            feedback.Play();
+        }
+
+        // 3. Sound
+        // 4. Camera
+        // 5. Damage
+        // 6. Fever
+        // 10개 정도
     }
 }

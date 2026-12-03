@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-public class FlashFeedback : MonoBehaviour
+public class FlashFeedback : MonoBehaviour, IFeedback
 {
     [Header("그림")]
 
@@ -20,7 +20,7 @@ public class FlashFeedback : MonoBehaviour
         _originalColor = _spriteRenderer.color;
     }
 
-    public void PlayFlash()
+    public void Play()
     {
         _spriteRenderer.DOKill();
         _spriteRenderer.color = _flashColor;
