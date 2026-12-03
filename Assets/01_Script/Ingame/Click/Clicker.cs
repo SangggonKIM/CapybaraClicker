@@ -18,10 +18,13 @@ public class Clicker : MonoBehaviour
             return;
         }
 
-        // 누른 자리에 카피바라가 있으면 때린다
-        if (TryFindCapybara(screenPosition, out Capybara capybara))
+        // 스크린 좌표를 월드 좌표로 바꾼다
+        Vector2 worldPosition = Camera.main.ScreenToWorldPoint(screenPosition);
+
+        // 누른 자리에 카피바라가 있으면 그 자리를 때린다
+        if (TryFindCapybara(worldPosition, out Capybara capybara))
         {
-            capybara.Hit(GameManager.Instance.ClickPower);
+            capybara.Hit(GameManager.Instance.ClickPower, worldPosition, ClickType.Manual);
         }
     }
 
@@ -40,11 +43,8 @@ public class Clicker : MonoBehaviour
         return true;
     }
 
-    private bool TryFindCapybara(Vector2 screenPosition, out Capybara capybara)
+    private bool TryFindCapybara(Vector2 worldPosition, out Capybara capybara)
     {
-        // 스크린 좌표를 월드 좌표로 바꾼다
-        Vector2 worldPosition = Camera.main.ScreenToWorldPoint(screenPosition);
-
         // 그 자리의 콜라이더를 찾는다
         Collider2D hitCollider = Physics2D.OverlapPoint(worldPosition);
         if (hitCollider == null)
