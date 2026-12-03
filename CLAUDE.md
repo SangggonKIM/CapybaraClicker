@@ -13,8 +13,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 범위
 
-- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 게임 서버 저장
-- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 오브젝트 풀링, 통계 화면
+- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 대미지 플로터·이펙트 오브젝트 풀링, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 게임 서버 저장
+- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 통계 화면
+- 오브젝트 풀링은 자주 만들고 지우는 대미지 플로터와 이펙트에만 쓴다(`DamageFloaterPool`, `EffectPool`). 그 밖의 오브젝트로 넓히지 않는다.
 - 요청에 없는 기능은 추가하지 않는다. 요청받은 범위 밖의 파일도 고치지 않는다.
 
 ## 용어
@@ -48,6 +49,28 @@ GameScene은 묶음용 빈 오브젝트 `--- Manager ---`, `--- Click ---`, `---
 - `--- Game ---`: Stage, Capybara, Duck 프리팹 인스턴스
 - `--- UI ---`: HUD 프리팹 인스턴스. EventSystem 컴포넌트(InputSystemUIInputModule 포함)는 `--- UI ---` 오브젝트 자체에 붙어 있다.
 - `--- Sound ---`: BGM
+
+## 인게임 구조
+
+카피바라를 때리는 흐름은 `Assets/01_Script/Ingame` 아래에서 이어진다.
+
+- 타격 입구: `Capybara.Hit(damage, hitPosition, clickType)`. 때리는 쪽은 둘이다.
+  - `Clicker`: 포인터를 뗀 자리에 카피바라 콜라이더가 있으면 `ClickPower`로 `ClickType.Manual` 타격
+  - `AutoClicker`: 오리가 `_interval`마다 `AutoPower`로 `ClickType.Auto` 타격
+- `Capybara.Hit`이 하는 일: `GameManager.AddGold`로 골드를 올리고, 값을 `ClickInfo`(`Damage`, `HitPosition`, `ClickType`, 읽기 전용 struct)로 묶어 `FeedbackContainer.Play`에 넘긴다.
+- 피드백: `FeedbackContainer`가 자신과 자식의 `IFeedback`을 `Awake`에서 모아 `Play(ClickInfo)`로 차례로 재생한다. 새 연출은 `Assets/01_Script/Ingame/Feedback`에 `IFeedback` 구현체 하나로 만들어 Capybara의 `FeedbackContainer` 아래 자식에 붙인다. 피드백은 연출만 하고 서로·`Capybara`·`GameManager`를 참조하지 않는다.
+
+| 피드백 | 하는 일 | 재생하는 클릭 |
+| --- | --- | --- |
+| `FlashFeedback`, `ScaleFeedback`, `SoundFeedback` | 번쩍임, 크기 변화, 소리 | Manual, Auto |
+| `CameraShakeFeedback` | 카메라 흔들기 | Manual만 |
+| `DamageFloaterFeedback` | 맞은 자리에 랜덤 오프셋을 더해 대미지 숫자를 띄움 | Manual, Auto |
+| `EffectFeedback` | 맞은 자리에 파티클 이펙트를 재생 | Manual만 |
+
+- 풀: `DamageFloaterPool`, `EffectPool`은 `SingletonBehaviour<T>`를 상속한 씬 오브젝트다. 프리팹과 최대 개수(`_maxCount`)를 인스펙터에서 정한다.
+  - `Get()`은 쉬는 오브젝트를 꺼내고, 없으면 최대 개수까지 새로 만든다. 최대 개수에 도달하면 `null`을 돌려주고 호출한 쪽은 그 연출을 건너뛴다.
+  - 대미지 플로터는 연출이 끝나면 스스로 `Release`하고, 이펙트는 풀이 `Update`에서 재생이 끝난 것을 돌려받는다. 이펙트 프리팹은 `Loop`를 끈다.
+- 플로터 숫자는 `NumberExtension.ToFormattedString`(`Assets/01_Script/Core/Number`)으로 줄여 적는다.
 
 ## UI
 
