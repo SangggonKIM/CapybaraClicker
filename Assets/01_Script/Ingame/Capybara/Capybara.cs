@@ -1,5 +1,5 @@
 using UnityEngine;
-
+using DG.Tweening;
 
 // 클릭을하면 카피바라 맞고 싶다.
 public class Capybara : MonoBehaviour
@@ -9,8 +9,14 @@ public class Capybara : MonoBehaviour
     // 2. 오리:    자동 클릭
     // 3. 스페이스바:   클릭
     // 그리고 이 모든 것은 상호작용에 의해서 이루어지는것
-    public void Click()
+
+    private FlashFeedback _flashFeedback;
+    private ScaleFeedback _scaleFeedback;
+
+    private void Awake()
     {
+        _flashFeedback = GetComponentInChildren<FlashFeedback>();
+        _scaleFeedback = GetComponentInChildren<ScaleFeedback>();
     }
 
     public void Hit(double damage)
@@ -20,5 +26,8 @@ public class Capybara : MonoBehaviour
 
         // 대미지만큼 골드를 얻는다
         GameManager.Instance.AddGold(damage);
+
+        _flashFeedback.PlayFlash();
+        _scaleFeedback.PlayScale();
     }
 }
