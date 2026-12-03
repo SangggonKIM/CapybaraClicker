@@ -3,26 +3,22 @@ using UnityEngine;
 // 카피바라를 때리면 맞은 자리 근처에 랜덤한 오프셋으로 대미지 숫자를 띄우는 피드백
 public class DamageFloaterFeedback : MonoBehaviour, IFeedback
 {
-    [Header("플로터")]
-    [SerializeField] private DamageFloater _floaterPrefab;
-
     [Header("랜덤 오프셋 (±범위)")]
     [SerializeField] private float _offsetRangeX = 0.4f;
     [SerializeField] private float _offsetRangeY = 0.2f;
 
-    private void Awake()
-    {
-        // 플로터 프리팹 칸이 비어 있으면 오류를 남긴다
-        if (_floaterPrefab == null)
-        {
-            Debug.LogError($"{name}의 DamageFloaterFeedback에 Floater Prefab이 연결되지 않았습니다.", this);
-        }
-    }
-
     public void Play(ClickInfo clickInfo)
     {
-        // 프리팹이 없으면 띄우지 않는다
-        if (_floaterPrefab == null)
+        // 풀이 없으면 띄우지 않는다
+        if (DamageFloaterPool.Instance == null)
+        {
+            Debug.LogError("씬에 DamageFloaterPool이 없습니다.", this);
+            return;
+        }
+
+        // 풀에서 플로터를 꺼낸다 (최대 개수에 도달해 꺼낼 게 없으면 건너뛴다)
+        DamageFloater floater = DamageFloaterPool.Instance.Get();
+        if (floater == null)
         {
             return;
         }
@@ -33,8 +29,7 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
             Random.Range(-_offsetRangeY, _offsetRangeY));
         ClickInfo shifted = new ClickInfo(clickInfo.Damage, clickInfo.HitPosition + offset, clickInfo.ClickType);
 
-        // 플로터를 만들어 숫자를 띄운다
-        DamageFloater floater = Instantiate(_floaterPrefab);
+        // 숫자를 띄운다
         floater.Show(shifted);
     }
 }

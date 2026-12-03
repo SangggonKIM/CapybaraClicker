@@ -2,7 +2,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 
-// 맞은 자리에 대미지 숫자를 띄워 올리고 흐려지면 스스로 사라지는 플로터
+// 맞은 자리에 대미지 숫자를 띄워 올리고 흐려지면 스스로 풀로 돌아가는 플로터
 public class DamageFloater : MonoBehaviour
 {
     [Header("글자")]
@@ -28,6 +28,13 @@ public class DamageFloater : MonoBehaviour
     [SerializeField] private float _fadeDelay = 0.4f;
 
     private Sequence _sequence;
+    private DamageFloaterPool _pool;
+
+    public void Init(DamageFloaterPool pool)
+    {
+        // 끝났을 때 돌아갈 풀을 기억한다
+        _pool = pool;
+    }
 
     private void Awake()
     {
@@ -46,10 +53,10 @@ public class DamageFloater : MonoBehaviour
 
     public void Show(ClickInfo clickInfo)
     {
-        // 글자 칸이 비어 있으면 띄우지 않고 지운다
+        // 글자 칸이 비어 있으면 띄우지 않고 풀로 돌려보낸다
         if (_damageText == null)
         {
-            Destroy(gameObject);
+            _pool.Release(this);
             return;
         }
 
@@ -74,7 +81,7 @@ public class DamageFloater : MonoBehaviour
         _sequence.Join(transform.DOMoveY(transform.position.y + _riseDistance, _riseDuration).SetEase(Ease.OutQuad));
         _sequence.Insert(_fadeDelay, DOTween.ToAlpha(() => _damageText.color, value => _damageText.color = value, 0f, fadeDuration));
 
-        // 끝나면 오브젝트를 지운다
-        _sequence.OnComplete(() => Destroy(gameObject));
+        // 끝나면 풀로 돌려보낸다
+        _sequence.OnComplete(() => _pool.Release(this));
     }
 }
