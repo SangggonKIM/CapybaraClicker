@@ -7,8 +7,8 @@ public class GameManager : SingletonBehaviour<GameManager>
     [SerializeField] private double _clickPower = 1f;
     [SerializeField] private double _autoPower = 1f;
 
-    [SerializeField] private double _gold;
-    [SerializeField] private double _gem;
+    private double _gold;
+    private double _gem;
 
     // 골드나 젬이 바뀌면 구독자에게 알린다
     public event Action OnCurrencyChanged;
