@@ -10,11 +10,12 @@ public class Capybara : MonoBehaviour
     // 3. 스페이스바:   클릭
     // 그리고 이 모든 것은 상호작용에 의해서 이루어지는것
 
-    private IFeedback[] _feedbacks;
+    private FeedbackContainer _feedbackContainer;
 
     private void Awake()
     {
-        _feedbacks = GetComponentsInChildren<IFeedback>();
+        // 피격 연출을 관리하는 컨테이너를 찾는다
+        _feedbackContainer = GetComponentInChildren<FeedbackContainer>();
     }
 
     public void Hit(double damage)
@@ -25,10 +26,8 @@ public class Capybara : MonoBehaviour
         // 대미지만큼 골드를 얻는다
         GameManager.Instance.AddGold(damage);
 
-        foreach (var feedback in _feedbacks)
-        {
-            feedback.Play();
-        }
+        // 피격 연출을 재생한다
+        _feedbackContainer.Play();
 
         // 3. Sound
         // 4. Camera
