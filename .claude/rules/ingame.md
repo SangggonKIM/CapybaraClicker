@@ -13,7 +13,7 @@ paths:
   - `AutoClicker`: 오리가 `_interval`마다 `AutoPower`로 `ClickType.Auto` 타격
 - `Capybara.Hit`이 하는 일: `CurrencyManager.AddGold`로 골드를 올리고, 값을 `ClickInfo`(`Damage`, `HitPosition`, `ClickType`, 읽기 전용 struct)로 묶어 `FeedbackContainer.Play`에 넘긴다.
 - 재화는 `CurrencyManager`로만 바꾼다. 화면은 `CurrencyManager`의 이벤트를 구독해 바뀔 때만 다시 그리고, `Update`에서 값을 읽지 않는다.
-- 피드백: `FeedbackContainer`가 자신과 자식의 `IFeedback`을 `Awake`에서 모아 `Play(ClickInfo)`로 차례로 재생한다. 새 연출은 `Assets/01_Script/Ingame/Feedback`에 `IFeedback` 구현체 하나로 만들어 Capybara의 `FeedbackContainer` 아래 자식에 붙인다. 피드백은 연출만 하고 서로·`Capybara`·`GameManager`를 참조하지 않는다.
+- 피드백: `FeedbackContainer`가 자신과 자식의 `IFeedback`을 `Awake`에서 모아 `Play(ClickInfo)`로 차례로 재생한다. 새 연출은 `Assets/01_Script/Ingame/Feedback`에 `IFeedback` 구현체 하나로 만들어 Capybara의 `FeedbackContainer` 아래 자식에 붙인다. 피드백은 연출만 하고 서로·`Capybara`·`CurrencyManager` 같은 매니저를 참조하지 않는다.
 
 | 피드백 | 하는 일 | 재생하는 클릭 |
 | --- | --- | --- |

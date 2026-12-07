@@ -22,7 +22,7 @@ description: IFeedback을 구현하는 새 피드백(타격 연출) 컴포넌트
 ## 작업 순서
 
 1. **필요한 것 확인**: `Play`의 매개변수(`ClickInfo`의 어떤 값을 쓰는지)와 새 연출에 필요한 참조, 조절값을 정리한다. 애매하면 사용자에게 묻는다.
-2. **기존 파일을 바꿔야 하는지 판단**: 새 연출이 `Capybara`, `FeedbackContainer`, `IFeedback`, `GameManager`, 기존 피드백 중 하나라도 바꿔야만 동작하면 **파일을 만들기 전에 멈추고** 무엇을 왜 바꿔야 하는지 알린다. 사용자의 승인 없이 고치지 않는다.
+2. **기존 파일을 바꿔야 하는지 판단**: 새 연출이 `Capybara`, `FeedbackContainer`, `IFeedback`, `CurrencyManager`·`UpgradeManager` 같은 매니저, 기존 피드백 중 하나라도 바꿔야만 동작하면 **파일을 만들기 전에 멈추고** 무엇을 왜 바꿔야 하는지 알린다. 사용자의 승인 없이 고치지 않는다.
 3. **파일 만들기**: `Assets/01_Script/Ingame/Feedback/<이름>Feedback.cs` 하나만 만든다. 클래스 이름은 파일 이름과 같다.
 4. **검사**:
    - `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`을 돌린다. 규칙 위반이 나오면 고치고 다시 돌린다.
@@ -32,7 +32,7 @@ description: IFeedback을 구현하는 새 피드백(타격 연출) 컴포넌트
 ## 구현 규칙
 
 - `Play`는 연출만 한다. 골드나 게임 데이터를 바꾸지 않는다.
-- 다른 피드백, `Capybara`, `GameManager`를 참조하지 않는다. 필요한 값은 `Play`로 넘어온 `ClickInfo`에서만 얻는다.
+- 다른 피드백, `Capybara`, `CurrencyManager` 같은 매니저를 참조하지 않는다. 필요한 값은 `Play`로 넘어온 `ClickInfo`에서만 얻는다.
 - 조절값(시간, 세기, 색 등)은 기본값을 둔 `[SerializeField] private _camelCase` 필드로 둔다. public 필드를 쓰지 않는다.
 - 고정된 참조(컴포넌트, 렌더러 등)는 `Awake`에서 한 번만 찾아 두고, `Play`에서 매번 찾지 않는다. `Awake`에도 `private`을 적는다.
 - 같은 대상에 Tween을 다시 시작하면 이전 Tween을 `DOKill()`로 끊고, 기준값(원래 색, 원래 스케일, 원래 위치)으로 되돌린 뒤 시작한다. 연타해도 값이 어긋나지 않아야 한다.
