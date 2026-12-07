@@ -11,7 +11,8 @@ public class UI_Currency : MonoBehaviour
     {
         // 재화 변경 알림을 구독하고 처음 값을 그린다
         CurrencyManager.Instance.OnCurrencyChanged += Refresh;
-        Refresh();
+        Refresh(CurrencyType.Gold);
+        Refresh(CurrencyType.Gem);
     }
 
     private void OnDestroy()
@@ -23,10 +24,17 @@ public class UI_Currency : MonoBehaviour
         }
     }
 
-    private void Refresh()
+    private void Refresh(CurrencyType type)
     {
-        // 골드는 큰 숫자를 줄여 적고 젬은 그대로 적는다
-        _goldText.text = CurrencyManager.Instance.Gold.ToFormattedString();
-        _gemText.text = CurrencyManager.Instance.Gem.ToString("N0");
+        // 바뀐 종류의 글자만 다시 그린다. 골드는 큰 숫자를 줄여 적고 젬은 그대로 적는다
+        switch (type)
+        {
+            case CurrencyType.Gold:
+                _goldText.text = CurrencyManager.Instance.Get(type).ToFormattedString();
+                break;
+            case CurrencyType.Gem:
+                _gemText.text = CurrencyManager.Instance.Get(type).ToString("N0");
+                break;
+        }
     }
 }
