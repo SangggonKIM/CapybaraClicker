@@ -21,6 +21,9 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
 
+    private readonly EmailSpecification _emailSpecification = new EmailSpecification();
+    private readonly PasswordSpecification _passwordSpecification = new PasswordSpecification();
+
     private LogInOrRegisterUseCase _logInOrRegisterUseCase;
     private bool _isLoading;
 
@@ -29,17 +32,51 @@ public class UI_Login : MonoBehaviour
         // 로그인·가입 유스케이스를 만든다
         _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
 
-        // 안내 글을 비워 둔다
+        // 안내 글을 비워 두고, 입력 전에는 로그인 버튼을 막는다
         _messageText.text = string.Empty;
+        _loginButton.interactable = false;
 
-        // 로그인 버튼을 연결한다
+        // 입력이 바뀔 때마다 검사하도록 연결하고 로그인 버튼을 연결한다
+        _emailInput.onValueChanged.AddListener(OnInputChanged);
+        _passwordInput.onValueChanged.AddListener(OnInputChanged);
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
     }
 
     private void OnDestroy()
     {
-        // 로그인 버튼 연결을 해제한다
+        // 입력 칸과 로그인 버튼 연결을 해제한다
+        _emailInput.onValueChanged.RemoveListener(OnInputChanged);
+        _passwordInput.onValueChanged.RemoveListener(OnInputChanged);
         _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+    }
+
+    private void OnInputChanged(string text)
+    {
+        // 불러오는 중에는 버튼 상태를 건드리지 않는다
+        if (_isLoading)
+        {
+            return;
+        }
+
+        // 1단계: 이메일 명세를 먼저 검사해, 어기면 그 이유를 보이고 버튼을 막는다
+        if (!_emailSpecification.IsSatisfiedBy(_emailInput.text))
+        {
+            _messageText.text = _emailSpecification.ErrorMessage;
+            _loginButton.interactable = false;
+            return;
+        }
+
+        // 2단계: 비밀번호 명세를 검사해, 어기면 그 이유를 보이고 버튼을 막는다
+        if (!_passwordSpecification.IsSatisfiedBy(_passwordInput.text))
+        {
+            _messageText.text = _passwordSpecification.ErrorMessage;
+            _loginButton.interactable = false;
+            return;
+        }
+
+        // 3단계: 둘 다 만족하면 안내 글을 비우고 버튼을 켠다
+        _messageText.text = string.Empty;
+        _loginButton.interactable = true;
     }
 
     private void OnLoginButtonClicked()
