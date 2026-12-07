@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 종류별 업그레이드를 들고 레벨을 올리는 업그레이드 매니저. 재화를 쓰는 구매는 하지 않는다.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
@@ -30,8 +33,17 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         // 싱글톤 초기화를 먼저 한다
         base.Awake();
 
-        // 저장소를 만들어 넣는다
-        _repository = new PlayerPrefsUpgradeRepository();
+        // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬으로 돌아간다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        // 로그인한 이메일로 저장소를 만들어 넣는다
+        _repository = new PlayerPrefsUpgradeRepository(email);
 
         // 테이블의 줄마다 저장된 레벨로 업그레이드를 만든다
         CreateUpgrades();
