@@ -1,7 +1,6 @@
 ---
 paths:
   - "Assets/01_Script/Ingame/**"
-  - "Assets/01_Script/UI/**"
 ---
 
 ## 인게임 구조
@@ -9,10 +8,10 @@ paths:
 카피바라를 때리는 흐름은 `Assets/01_Script/Ingame` 아래에서 이어진다.
 
 - 타격 입구: `Capybara.Hit(damage, hitPosition, clickType)`. 때리는 쪽은 둘이다.
-  - `Clicker`: 포인터를 뗀 자리에 카피바라 콜라이더가 있으면 `ClickPower`로 `ClickType.Manual` 타격
-  - `AutoClicker`: 오리가 `_interval`마다 `AutoPower`로 `ClickType.Auto` 타격
-- `Capybara.Hit`이 하는 일: `CurrencyManager.AddGold`로 골드를 올리고, 값을 `ClickInfo`(`Damage`, `HitPosition`, `ClickType`, 읽기 전용 struct)로 묶어 `FeedbackContainer.Play`에 넘긴다.
-- 재화는 `CurrencyManager`로만 바꾼다. 화면은 `CurrencyManager`의 이벤트를 구독해 바뀔 때만 다시 그리고, `Update`에서 값을 읽지 않는다.
+  - `Clicker`: 포인터를 뗀 자리에 카피바라 콜라이더가 있으면 `UpgradeManager.ClickPower`로 `ClickType.Manual` 타격
+  - `AutoClicker`: 오리가 `_interval`마다 `UpgradeManager.AutoPower`로 `ClickType.Auto` 타격
+- `Capybara.Hit`이 하는 일: `CurrencyManager.Add`로 대미지만큼의 골드(`Currency`)를 올리고, 값을 `ClickInfo`(`Damage`, `HitPosition`, `ClickType`, 읽기 전용 struct)로 묶어 `FeedbackContainer.Play`에 넘긴다.
+- 재화와 업그레이드는 아웃게임 소관이다. 인게임은 그 매니저를 부르기만 하고, 구조 규칙은 `.claude/rules/outgame.md`를 따른다.
 - 피드백: `FeedbackContainer`가 자신과 자식의 `IFeedback`을 `Awake`에서 모아 `Play(ClickInfo)`로 차례로 재생한다. 새 연출은 `Assets/01_Script/Ingame/Feedback`에 `IFeedback` 구현체 하나로 만들어 Capybara의 `FeedbackContainer` 아래 자식에 붙인다. 피드백은 연출만 하고 서로·`Capybara`·`CurrencyManager` 같은 매니저를 참조하지 않는다.
 
 | 피드백 | 하는 일 | 재생하는 클릭 |

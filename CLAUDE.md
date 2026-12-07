@@ -104,3 +104,6 @@ Git 훅은 Husky.Net(`dotnet-tools.json`, `core.hooksPath = .husky`)으로 걸�
 
 - 코드를 고친 뒤에는 Unity Console에 컴파일 오류가 없는지 확인한다.
 - `main`에 `Assets/01_Script/**/*.cs` 변경이 push되면 `.github/workflows/gemini-commit-review.yml`이 Gemini로 커밋을 리뷰한다. 리뷰 기준은 `Docs/CodeReviewGuide.md`(`GEMINI.md`에서 불러옴)이며, 프로젝트 규칙을 바꾸면 이 문서도 함께 맞춘다.
+
+- `Assets/01_Script/Ingame` 아래 C# 파일을 다룰 때는 `.claude/rules/ingame.md`를 읽는다.
+- `Assets/01_Script/Outgame`과 `Assets/01_Script/UI` 아래 C# 파일을 다룰 때는 `.claude/rules/outgame.md`를 읽는다.
