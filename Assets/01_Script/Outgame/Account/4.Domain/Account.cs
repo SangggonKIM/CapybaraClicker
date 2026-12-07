@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using System.Text.RegularExpressions;
 
-public class Account : MonoBehaviour
+public class Account
 {
     // 이메일: 이름@도메인.끝 꼴이어야 한다
     // 비밀번호: 8~30자. 영문과 숫자가 하나 이상씩 있어야 한다.
