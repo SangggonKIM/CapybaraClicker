@@ -50,9 +50,16 @@ main() {
     fi
 
     # 4단계: 컴파일한다. 컴파일 오류가 있으면 오류를 적고 종료 코드 2로 끝낸다.
-    local compile_output compile_status
-    compile_output="$(unity recompile 2>&1)"
-    compile_status=$?
+    # 에디터가 직전 변경을 컴파일하는 중이면 HTTP 400으로 실패할 수 있어, 오류 줄 없는 실패는 잠시 뒤 다시 시도한다.
+    local compile_output compile_status attempt
+    for attempt in 1 2 3 4 5; do
+        compile_output="$(unity recompile 2>&1)"
+        compile_status=$?
+        if [ "$compile_status" -eq 0 ] || printf '%s\n' "$compile_output" | grep -Eiq '^error[[:space:]]'; then
+            break
+        fi
+        sleep 5
+    done
     if printf '%s\n' "$compile_output" | grep -Eiq '^error[[:space:]]'; then
         {
             echo "컴파일 오류가 있습니다."
@@ -68,9 +75,30 @@ main() {
     fi
 
     # 5단계: EditMode 테스트를 돌린다.
+    # 컴파일 직후 도메인 리로드 중이면 에디터에 닿지 못할 수 있어, 실패하면 잠시 뒤 다시 시도한다.
     local test_output test_status
-    test_output="$(unity command test run --mode editor --result-only --timeout 300 2>&1)"
-    test_status=$?
+    for attempt in 1 2 3 4 5 6; do
+        test_output="$(unity command test run --mode editor --result-only --timeout 300 2>&1)"
+        test_status=$?
+        # 성공했거나 테스트가 실제로 실패한 것이면 다시 시도하지 않는다.
+        if [ "$test_status" -eq 0 ] || printf '%s\n' "$test_output" | grep -q 'Tests Failed:'; then
+            break
+        fi
+        sleep 5
+    done
+
+    # 테스트가 실패하면 이 명령은 결과 목록 대신 "Tests Failed: N of M tests failed: 이름" 오류를 돌려준다.
+    local failed_summary
+    failed_summary="$(printf '%s\n' "$test_output" | grep -o 'Tests Failed:[^"]*' | head -n 1)"
+    if [ -n "$failed_summary" ]; then
+        {
+            echo "실패한 EditMode 테스트가 있습니다."
+            echo "- $failed_summary"
+            echo "$NOTICE"
+        } >&2
+        exit 2
+    fi
+
     if [ "$test_status" -ne 0 ]; then
         echo "EditMode 테스트를 실행하지 못했습니다: $test_output" >&2
         exit 1
