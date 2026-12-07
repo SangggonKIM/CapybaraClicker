@@ -1,8 +1,12 @@
 using System;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 종류별 재화 잔액을 들고 늘리고 줄이는 재화 매니저
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
     private ICurrencyRepository _repository;
 
@@ -14,8 +18,17 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         // 싱글톤 초기화를 먼저 한다
         base.Awake();
 
-        // 저장소를 만들어 넣는다
-        _repository = new PlayerPrefsCurrencyRepository();
+        // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬으로 돌아간다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        // 로그인한 이메일로 저장소를 만들어 넣는다
+        _repository = new PlayerPrefsCurrencyRepository(email);
 
         // 저장된 잔액을 불러온다
         LoadBalances();
