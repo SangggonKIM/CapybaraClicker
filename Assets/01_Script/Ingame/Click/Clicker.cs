@@ -24,7 +24,7 @@ public class Clicker : MonoBehaviour
         // 누른 자리에 카피바라가 있으면 그 자리를 때린다
         if (TryFindCapybara(worldPosition, out Capybara capybara))
         {
-            capybara.Hit(GameManager.Instance.ClickPower, worldPosition, ClickType.Manual);
+            capybara.Hit(UpgradeManager.Instance.ClickPower, worldPosition, ClickType.Manual);
         }
     }
 
