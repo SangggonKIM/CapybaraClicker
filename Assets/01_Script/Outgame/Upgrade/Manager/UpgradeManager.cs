@@ -8,6 +8,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
+    private IUpgradeRepository _repository;
 
     // 레벨이 오르면 올라간 업그레이드를 담아 구독자에게 알린다
     public event Action<Upgrade> OnUpgradeChanged;
@@ -17,7 +18,10 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         // 싱글톤 초기화를 먼저 한다
         base.Awake();
 
-        // 테이블의 줄마다 레벨 0의 업그레이드를 만든다
+        // 저장소를 만들어 넣는다
+        _repository = new PlayerPrefsUpgradeRepository();
+
+        // 테이블의 줄마다 저장된 레벨로 업그레이드를 만든다
         CreateUpgrades();
     }
 
@@ -29,11 +33,13 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             throw new InvalidOperationException("UpgradeManager에 UpgradeSpecTableSO가 연결되지 않았습니다.");
         }
 
-        // 2단계: 줄마다 레벨 0의 업그레이드를 만들고, 겹치는 종류를 모은다
+        // 2단계: 줄마다 저장된 레벨로 업그레이드를 만들고, 겹치는 종류를 모은다
         List<UpgradeType> duplicated = new List<UpgradeType>();
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
-            Upgrade upgrade = new Upgrade(spec);
+            // 저장된 레벨이 최대 레벨보다 크면 최대 레벨로 맞춘다
+            int level = Math.Min(_repository.LoadLevel(spec.Type), spec.MaxLevel);
+            Upgrade upgrade = new Upgrade(spec, level);
             if (!_upgrades.TryAdd(upgrade.Type, upgrade))
             {
                 duplicated.Add(upgrade.Type);
@@ -72,6 +78,9 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         {
             return false;
         }
+
+        // 오른 종류의 레벨만 저장한다
+        _repository.SaveLevel(type, upgrade.Level);
 
         // 레벨이 올랐다고 알린다
         OnUpgradeChanged?.Invoke(upgrade);
