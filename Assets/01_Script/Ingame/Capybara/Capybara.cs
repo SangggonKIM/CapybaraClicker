@@ -21,7 +21,7 @@ public class Capybara : MonoBehaviour
     public void Hit(double damage, Vector2 hitPosition, ClickType clickType)
     {
         // 대미지만큼 골드를 얻는다
-        GameManager.Instance.AddGold(damage);
+        CurrencyManager.Instance.AddGold(damage);
 
         // 이번 타격 정보를 묶는다
         var clickInfo = new ClickInfo(damage, hitPosition, clickType);

@@ -10,23 +10,23 @@ public class UI_Currency : MonoBehaviour
     private void Start()
     {
         // 재화 변경 알림을 구독하고 처음 값을 그린다
-        GameManager.Instance.OnCurrencyChanged += Refresh;
+        CurrencyManager.Instance.OnCurrencyChanged += Refresh;
         Refresh();
     }
 
     private void OnDestroy()
     {
         // 매니저가 아직 있으면 구독을 해제한다
-        if (GameManager.Instance != null)
+        if (CurrencyManager.Instance != null)
         {
-            GameManager.Instance.OnCurrencyChanged -= Refresh;
+            CurrencyManager.Instance.OnCurrencyChanged -= Refresh;
         }
     }
 
     private void Refresh()
     {
         // 골드는 큰 숫자를 줄여 적고 젬은 그대로 적는다
-        _goldText.text = GameManager.Instance.Gold.ToFormattedString();
-        _gemText.text = GameManager.Instance.Gem.ToString("N0");
+        _goldText.text = CurrencyManager.Instance.Gold.ToFormattedString();
+        _gemText.text = CurrencyManager.Instance.Gem.ToString("N0");
     }
 }
