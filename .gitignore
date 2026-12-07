@@ -84,3 +84,9 @@ crashlytics-build.properties
 !Tools/Lint/Lint.csproj
 Tools/Lint/bin/
 Tools/Lint/obj/
+
+# Archify 산출물
+.archify/
+.claude/skills/archify/
+.claude/skills/archify-pr/
+skills-lock.json
