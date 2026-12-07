@@ -84,6 +84,7 @@ Unity에서 더 지키는 것:
   - 데이터가 바뀌면 매니저는 `public event Action` 이벤트(예: `OnCurrencyChanged`)로 알리기만 하고, UI가 그 이벤트를 구독해서 바뀔 때만 스스로 갱신한다(Observer 패턴). `Update`에서 매 프레임 값을 다시 그리지 않는다.
   - UI는 `Start`에서 구독하고 `OnDestroy`에서 해제한다. 해제할 때는 매니저가 이미 사라졌을 수 있으니 `Instance`가 null인지 확인한다.
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
+- 매니저 싱글톤은 `SingletonBehaviour<T>`를 상속한다. 초기화는 `Awake`를 재정의하고 첫 줄에서 `base.Awake()`를 부른 뒤 넣는다.
 
 ## 커밋
 
