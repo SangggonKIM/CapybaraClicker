@@ -1,4 +1,5 @@
 // 인증 서비스로 가입과 로그인을 맡기고, 로그인한 계정의 이메일을 들고 있는 싱글톤 클래스.
+
 public class AccountManager : SingletonBehaviour<AccountManager>
 {
     // 가입과 로그인을 맡는 인증 서비스.
@@ -13,6 +14,8 @@ public class AccountManager : SingletonBehaviour<AccountManager>
     {
         // 싱글톤 등록을 먼저 마친다.
         base.Awake();
+
+        DontDestroyOnLoad(gameObject);
 
         // 인증 서비스를 만든다.
         _authService = new LocalAuthService();
