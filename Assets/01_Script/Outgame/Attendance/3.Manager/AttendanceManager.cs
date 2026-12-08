@@ -1,12 +1,16 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 출석 상태·시계·보상 표를 들고, 받을 수 있는지 알려 주고, 받으면 상태를 바꾸고 이벤트로 알리는 매니저
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
 
+    private const string LoginSceneName = "LoginScene";
+
     private IClock _clock;
+    private IAttendanceRepository _repository;
     private AttendanceRecord _record;
 
     // 출석 상태가 바뀌면 구독자에게 알린다
@@ -37,6 +41,19 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 2단계: 시계를 만들고 한 번도 받지 않은 상태로 시작한다
         _clock = new DeviceClock();
         _record = new AttendanceRecord(0, null);
+
+        // 3단계: 로그인한 이메일이 없으면 경고를 남기고 로그인 씬으로 돌아간다
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+        if (string.IsNullOrEmpty(email))
+        {
+            Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
+            return;
+        }
+
+        // 4단계: 이메일로 저장소를 만들고 저장된 상태를 불러온다
+        _repository = new PlayerPrefsAttendanceRepository(email);
+        _record = _repository.Load();
     }
 
     // 일차(1~7)의 보상
@@ -69,8 +86,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             return false;
         }
 
-        // 2단계: 상태를 바꾸고 구독자에게 알린다
+        // 2단계: 상태를 바꾸고 새 값을 저장한 뒤 구독자에게 알린다
         _record = _record.Claim(today);
+        _repository.Save(_record);
         OnAttendanceChanged?.Invoke();
         return true;
     }
