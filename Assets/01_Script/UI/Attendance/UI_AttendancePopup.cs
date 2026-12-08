@@ -8,8 +8,8 @@ public class UI_AttendancePopup : MonoBehaviour
     // 이슈 2에서 AttendanceManager 쪽으로 옮긴다
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
 
-    // 열고 닫을 자식 Window
-    [SerializeField] private GameObject _window;
+    // 루트의 CanvasGroup. 열고 닫을 때 알파와 입력을 함께 바꾼다
+    [SerializeField] private CanvasGroup _canvasGroup;
 
     // HUD의 AttendanceButton
     [SerializeField] private Button _openButton;
@@ -64,13 +64,21 @@ public class UI_AttendancePopup : MonoBehaviour
     // 창을 연다.
     public void Open()
     {
-        _window.SetActive(true);
+        SetVisible(true);
     }
 
     // 창을 닫는다.
     public void Close()
     {
-        _window.SetActive(false);
+        SetVisible(false);
+    }
+
+    // 보이기와 입력 받기를 함께 켜거나 끈다. 닫힌 창이 뒤의 HUD 입력을 막지 않게 한다.
+    private void SetVisible(bool visible)
+    {
+        _canvasGroup.alpha = visible ? 1f : 0f;
+        _canvasGroup.blocksRaycasts = visible;
+        _canvasGroup.interactable = visible;
     }
 
     // 보상 표의 칸마다 칸 UI에 일차와 보상을 넘긴다.
