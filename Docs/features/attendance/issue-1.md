@@ -100,6 +100,7 @@ UI 두 클래스의 실패는 Inspector 연결 실수를 Play 시작 때 Console
 - `Validate()`는 칸 수만 검사한다. 금액 검증은 `Currency` 생성자에 맡긴다(`spec-fixed.md` 2.1).
 - 이슈 1에서는 팝업이 보상 표를 `[SerializeField]`로 직접 받는다. 이슈 2에서 `AttendanceManager`를 거치게 바꾼다.
 - 창은 자식 `Window`를 켜고 꺼서 열고 닫는다. 스크립트가 붙은 루트는 늘 켜 둬서 이슈 5의 자동 열기가 `Start`에서 돌 수 있게 한다.
+  - 프리팹 루트 바로 아래에 있던 `Confetti`는 창을 닫아도 남지 않도록 Unity Editor에서 `Window` 아래로 옮긴다. 코드는 바꾸지 않는다.
 - 칸의 `Day` 글자는 `"{day}일차"`, `Amount` 글자는 `Currency.ToFormattedString()`이고, 재화 종류는 아이콘으로 보인다.
 - HUD의 `AttendanceButton`은 팝업이 `_openButton`으로 받아 `Start`에서 `AddListener`로 연결한다(`UI_UpgradeItem`과 같다).
 
@@ -109,26 +110,26 @@ UI 두 클래스의 실패는 Inspector 연결 실수를 Play 시작 때 Console
 
 ### 2.1 정상
 
-- [ ] [정상] `AttendanceReward.ToCurrency` — 종류가 `Gold`, 금액이 100이면 `CurrencyType.Gold` 100을 돌려준다
-- [ ] [정상] `AttendanceReward.ToCurrency` — 종류가 `Gem`, 금액이 5이면 `CurrencyType.Gem` 5를 돌려준다
-- [ ] [정상] `AttendanceRewardTableSO.Validate` — 칸이 7개이면 예외 없이 끝난다
-- [ ] [정상] `AttendanceRewardTableSO.Rewards` — 1·2·4·5일차 100 골드, 3·6·7일차 5 젬으로 7칸을 넣으면 넣은 순서대로 7개를 돌려준다
-- [ ] [정상] `AttendanceRewardTableSO.Rewards` — 3일차가 5 젬인 표에서 3일차(인덱스 2) 보상을 `ToCurrency`로 바꾸면 `CurrencyType.Gem` 5다
+- [x] [정상] `AttendanceReward.ToCurrency` — 종류가 `Gold`, 금액이 100이면 `CurrencyType.Gold` 100을 돌려준다
+- [x] [정상] `AttendanceReward.ToCurrency` — 종류가 `Gem`, 금액이 5이면 `CurrencyType.Gem` 5를 돌려준다
+- [x] [정상] `AttendanceRewardTableSO.Validate` — 칸이 7개이면 예외 없이 끝난다
+- [x] [정상] `AttendanceRewardTableSO.Rewards` — 1·2·4·5일차 100 골드, 3·6·7일차 5 젬으로 7칸을 넣으면 넣은 순서대로 7개를 돌려준다
+- [x] [정상] `AttendanceRewardTableSO.Rewards` — 3일차가 5 젬인 표에서 3일차(인덱스 2) 보상을 `ToCurrency`로 바꾸면 `CurrencyType.Gem` 5다
 
 ### 2.2 경계
 
-- [ ] [경계] `AttendanceReward.ToCurrency` — 금액이 0이면 예외 없이 금액 0인 `Currency`를 돌려준다
-- [ ] [경계] `AttendanceRewardTableSO.Validate` — 칸이 6개이면 `InvalidOperationException`이 나고 메시지에 6이 들어 있다
-- [ ] [경계] `AttendanceRewardTableSO.Validate` — 칸이 8개이면 `InvalidOperationException`이 나고 메시지에 8이 들어 있다
-- [ ] [경계] `AttendanceRewardTableSO.Validate` — 칸이 0개(빈 표)이면 `InvalidOperationException`이 나고 메시지에 0이 들어 있다
+- [x] [경계] `AttendanceReward.ToCurrency` — 금액이 0이면 예외 없이 금액 0인 `Currency`를 돌려준다
+- [x] [경계] `AttendanceRewardTableSO.Validate` — 칸이 6개이면 `InvalidOperationException`이 나고 메시지에 6이 들어 있다
+- [x] [경계] `AttendanceRewardTableSO.Validate` — 칸이 8개이면 `InvalidOperationException`이 나고 메시지에 8이 들어 있다
+- [x] [경계] `AttendanceRewardTableSO.Validate` — 칸이 0개(빈 표)이면 `InvalidOperationException`이 나고 메시지에 0이 들어 있다
 
 ### 2.3 예외
 
-- [ ] [예외] `AttendanceReward.ToCurrency` — 금액이 -1이면 `ArgumentOutOfRangeException`이 난다
-- [ ] [예외] `AttendanceReward.ToCurrency` — 금액이 `double.NaN`이면 `ArgumentOutOfRangeException`이 난다
-- [ ] [예외] `AttendanceReward.ToCurrency` — 금액이 `double.PositiveInfinity`이면 `ArgumentOutOfRangeException`이 난다
-- [ ] [예외] `AttendanceReward.ToCurrency` — 종류가 `CurrencyType.Count`이면 `ArgumentOutOfRangeException`이 난다
-- [ ] [예외] `AttendanceRewardTableSO.Validate` — `_rewards`가 null이면 `InvalidOperationException`이 나고 메시지에 0이 들어 있다
+- [x] [예외] `AttendanceReward.ToCurrency` — 금액이 -1이면 `ArgumentOutOfRangeException`이 난다
+- [x] [예외] `AttendanceReward.ToCurrency` — 금액이 `double.NaN`이면 `ArgumentOutOfRangeException`이 난다
+- [x] [예외] `AttendanceReward.ToCurrency` — 금액이 `double.PositiveInfinity`이면 `ArgumentOutOfRangeException`이 난다
+- [x] [예외] `AttendanceReward.ToCurrency` — 종류가 `CurrencyType.Count`이면 `ArgumentOutOfRangeException`이 난다
+- [x] [예외] `AttendanceRewardTableSO.Validate` — `_rewards`가 null이면 `InvalidOperationException`이 나고 메시지에 0이 들어 있다
 
 ## 3. 완료 조건 대조
 
