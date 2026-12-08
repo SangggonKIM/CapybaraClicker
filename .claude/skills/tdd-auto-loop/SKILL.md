@@ -1,12 +1,12 @@
 ---
 name: tdd-auto-loop
-description: 이슈 번호(또는 2-5 같은 범위)를 받아 CLAUDE.md 「TDD 이슈 사이클」을 시나리오 → Red → Green → 완료 조건 검증 → Refactor → 커밋 순서로 사람에게 묻지 않고 끝까지 돌린다. 단계마다 서브에이전트를 따로 띄우고 결과는 정해진 JSON으로만 받는다. Play 확인은 하지 않고 끝날 때 사람이 볼 목록으로 남긴다. "/tdd-auto-loop 2", "/tdd-auto-loop 2-5", "이슈 3 자동으로 끝까지 돌려 줘"처럼 TDD 사이클을 자율로 돌릴 때 쓴다.
+description: 이슈 번호(또는 2-5 같은 범위)를 받아 CLAUDE.md 「TDD 이슈 사이클」을 시나리오 → Red → Green → 화면 연결 → 완료 조건 검증 → Play 확인 → Refactor → 커밋 순서로 사람에게 묻지 않고 끝까지 돌린다. 단계마다 서브에이전트를 따로 띄우고 결과는 정해진 JSON으로만 받는다. 화면 연결과 Play 확인은 unity-editor-mcp로 서브에이전트가 직접 하고, 기계로 판정할 수 없는 것(보기 좋은지 같은 시각 판단)만 끝날 때 사람이 볼 목록으로 남긴다. "/tdd-auto-loop 2", "/tdd-auto-loop 2-5", "이슈 3 자동으로 끝까지 돌려 줘"처럼 TDD 사이클을 자율로 돌릴 때 쓴다.
 argument-hint: "[기능] 이슈번호 또는 범위 (예: 2, 2-5, attendance 3)"
 ---
 
 # tdd-auto-loop
 
-이슈 하나를 `CLAUDE.md` 「TDD 이슈 사이클」 순서로 사람의 동의 없이 끝까지 돌린다. 사이클의 4단계(화면 연결과 Play 확인)는 하지 않고, 「Play로 확인」 완료 조건은 끝날 때 사람이 볼 목록으로 남긴다.
+이슈 하나를 `CLAUDE.md` 「TDD 이슈 사이클」 순서로 사람의 동의 없이 끝까지 돌린다. 사이클의 4단계(화면 연결과 Play 확인)는 unity-editor-mcp로 서브에이전트가 대신한다(4단계 화면 연결, 6단계 Play 확인). 「Play로 확인」 완료 조건 가운데 기계로 판정할 수 없는 시각 판단만 끝날 때 사람이 볼 목록으로 남긴다.
 
 입력: `$ARGUMENTS`
 
@@ -21,6 +21,8 @@ argument-hint: "[기능] 이슈번호 또는 범위 (예: 2, 2-5, attendance 3)"
 - **단계마다 서브에이전트를 따로 띄운다.** Agent(Task) 도구로 띄우고, 다음 단계가 결과에 기대므로 `run_in_background: false`로 기다린다. 앞 단계의 서브에이전트를 이어 쓰지 않는다(SendMessage 금지). 단계 사이에 넘기는 것은 결과 JSON과 문서뿐이다.
 - **완료 조건 검증은 `ac-verifier` 에이전트로 한다.** Green을 한 서브에이전트와 반드시 다른 에이전트다.
 - 하위 Skill(`test-scenarios`, `tdd-red`, `tdd-green`, `tdd-refactor`)의 규칙은 그대로 지킨다. 바뀌는 것은 「멈추고 승인을 기다린다」뿐이고, 그것은 아래 「자율 모드」로 스스로 통과한다.
+- **씬·프리팹은 화면 연결 서브에이전트만 고친다.** Unity Editor가 켜져 있어야 하고, unity-editor-mcp 도구를 쓴다(ToolSearch로 `unity-editor-mcp`를 불러온다). 파일을 손으로 고치지 않고 `.meta`와 GUID를 지킨다. Editor에 닿지 않으면 추측하지 않고 STOP한다.
+- Play 모드에 들어갔으면 어떤 결과든 반드시 Play 모드를 끝내고 씬을 저장 상태로 되돌린 뒤 단계를 마친다.
 - `git push`는 하지 않는다. 커밋까지만 한다.
 - 대화 말투는 사용자 지침을 따른다. 문서는 한국어 "~한다" 문체로 쓴다.
 
@@ -47,7 +49,10 @@ argument-hint: "[기능] 이슈번호 또는 범위 (예: 2, 2-5, attendance 3)"
 [이슈 2][Red] OK (새 테스트 9개 실패, 이미 동작 0)
 [이슈 2][Green] 다시 (1번째 실패: 2개 남음)
 [이슈 2][Green] OK (2번째)
+[이슈 2][화면 연결] OK (연결 3, 확인 3)
 [이슈 2][검증] OK (EditMode 3/3 충족)
+[이슈 2][Play] OK (pass 2, 사람이 볼 것 1)
+[이슈 2][Play] STOP(Play 확인 실패: …)
 [이슈 2][Refactor] OK (고침 2, 건너뜀 0)
 [이슈 2][커밋] OK a1b2c3d
 [이슈 3][Red] STOP(그 밖의 실패 1개)
@@ -237,16 +242,60 @@ STOP 조건 (다시 하지 않고 바로 STOP)
 | `existing_tests.failed`가 1 이상인 채로 3번째 시도가 끝났다 | 기존 테스트 실패 {n}개 |
 | 3번 모두 `OK`가 아니다 | 3번 실패 |
 
-## 4단계. 완료 조건 검증 (`ac-verifier` 에이전트)
+## 4단계. 화면 연결 (서브에이전트, unity-editor-mcp)
 
-`subagent_type: "ac-verifier"`로 띄운다. Green을 한 서브에이전트에게 맡기지 않는다.
+Green의 `editor_tasks`와 이슈의 「Play로 확인」 조건에 필요한 씬·프리팹 연결을 Unity Editor에서 한다. `editor_tasks`가 비었고 Play 조건도 없으면 건너뛴다(`건너뜀`).
+
+요청
+
+```
+{기능} {N} 이슈의 화면 연결을 한다. unity-editor-mcp 도구를 ToolSearch로 불러와 쓴다.
+- 할 일: Green의 editor_tasks {목록}. 이슈의 「Play로 확인」 조건이 돌아가는 데 필요한 연결(SerializeField 연결, 컴포넌트 추가, 씬 배치)도 한다.
+- CLAUDE.md의 「씬 Hierarchy」와 「UI」 규칙을 지킨다: 맞는 묶음 아래에 두고, 제공된 프리팹과 자식 이름을 그대로 쓰고, 코드로 UI를 새로 만들지 않는다. 프리팹은 프리팹 에셋에서, 씬은 GameScene에서 고친다.
+- 04_Animation의 클립과 Animator Controller는 고치지 않는다.
+- 연결할 대상이 둘 이상이거나 없어서 골라야 하면 STOP한다.
+- 끝나면 씬·프리팹을 저장하고, 연결이 실제로 걸렸는지 get/find로 다시 읽어 확인한다. Unity Console에 컴파일 오류나 NullReference가 없는지도 본다.
+- 결과 JSON:
+{자율 모드}
+```
+
+결과 JSON
+
+```json
+{
+  "stage": "wire",
+  "issue": 2,
+  "status": "OK",
+  "done": [{ "task": "UI_AttendancePopup.ClaimButton ← 자식 ClaimButton", "target": "Assets/02_Prefab/UI/UI_AttendancePopup.prefab", "verified": true }],
+  "not_done": [],
+  "console_errors": [],
+  "files": ["Assets/02_Prefab/UI/UI_AttendancePopup.prefab"],
+  "stop_reason": null
+}
+```
+
+- `status`: `"OK"` 또는 `"STOP"`
+- `files`: 바뀐 씬·프리팹·에셋. `.meta`는 적지 않는다.
+
+STOP 조건
+
+| 조건 | 이유 문구 |
+| --- | --- |
+| 서브에이전트가 `STOP`을 돌려줬다(Editor에 닿지 않음 포함) | 그 `stop_reason` |
+| `not_done`이 비어 있지 않다 | 연결하지 못함: {task} |
+| `done`에 `verified`가 false인 것이 있다 | 연결 확인 실패: {task} |
+| `console_errors`가 비어 있지 않다 | Console 오류 {n}개 |
+
+## 5단계. 완료 조건 검증 (`ac-verifier` 에이전트)
+
+`subagent_type: "ac-verifier"`로 띄운다. Green을 한 서브에이전트에게 맡기지 않는다. 화면 연결 뒤에 하므로 「Play로 확인」의 연결 여부도 이때 판정된다.
 
 요청
 
 ```
 {기능} {N} 이슈의 완료 조건을 검증한다. 에이전트 정의의 검증 방법과 판정 기준을 따르되, 출력 형식은 아래 JSON으로 바꾼다.
 - 판정 값: ✅ → "met", ⚠️ → "partial", ❌ → "unmet"
-- 「Play로 확인」 조건도 판정하고 사람이 Play에서 볼 것을 what_to_see에 한 줄로 적는다.
+- 「Play로 확인」 조건도 연결 여부를 판정하고, Play에서 실제로 볼 것을 what_to_see에 한 줄로 적는다. 실제로 돌려 보는 일은 다음 단계가 한다.
 - 결과 JSON:
 {자율 모드}
 ```
@@ -282,10 +331,62 @@ STOP 조건
 | `suggested_scenarios`가 비어 있지 않다 | 더할 시나리오 {n}개 |
 
 - STOP일 때 `suggested_scenarios`를 「자율 루프 STOP」 절에 그대로 옮긴다. 사람이 2단계(Red)로 돌아가 테스트를 더할 수 있게 하기 위해서다.
-- `play`의 판정은 STOP 조건이 아니다. 모두 「Play로 확인」 목록에 `what_to_see`, `missing`과 함께 남긴다.
+- `play`의 판정은 여기서 STOP 조건이 아니다. 모두 6단계 Play 확인의 입력으로 넘긴다.
 - EditMode 없음 이슈는 `editmode`가 빈 배열이어도 된다.
 
-## 5단계. Refactor (서브에이전트)
+## 6단계. Play 확인 (서브에이전트, unity-editor-mcp)
+
+5단계 `play` 목록의 조건을 Play 모드에서 직접 돌려 본다. `play`가 비었으면 건너뛴다(`건너뜀`). 5단계가 낸 `what_to_see`를 그대로 넘긴다.
+
+요청
+
+```
+{기능} {N} 이슈의 「Play로 확인」 조건을 Play 모드에서 확인한다. unity-editor-mcp 도구를 ToolSearch로 불러와 쓴다.
+- 확인할 조건: {5단계 play 목록(criterion, what_to_see)}
+- 순서: GameScene을 열고 → 시작(start) → 조건마다 입력(simulate_pointer·simulate_key)이나 값 읽기(get·eval)로 Then을 확인 → game_view로 캡처 → 끝(stop).
+- 입력은 신형 Input System 경로로 보낸다. 세로 화면 1080×2400 기준으로 확인한다.
+- 값과 상태로 판정할 수 있는 것은 "pass"/"fail"로 판정한다. 보기 좋은지, 배치가 맞는지 같은 시각 판단은 판정하지 말고 "needs_human"으로 두고 캡처 경로를 evidence에 적는다.
+- 어떤 경우에도 Play 모드를 끝내고 씬을 저장하지 않은 변경을 남기지 않는다. 캡처는 Assets 밖(Screenshots/)에 쓴다.
+- Play 중 예외·오류 로그가 나오면 console_errors에 적는다.
+- 결과 JSON:
+{자율 모드}
+```
+
+결과 JSON
+
+```json
+{
+  "stage": "play",
+  "issue": 2,
+  "status": "OK",
+  "checks": [
+    { "criterion": "Given …, When …, Then …", "verdict": "pass", "evidence": "ClaimButton 클릭 뒤 Day1 슬롯의 Claimed가 true" },
+    { "criterion": "Given …, When …, Then …", "verdict": "needs_human", "evidence": "Screenshots/attendance-popup.png — 7칸 배치가 보기 좋은지" }
+  ],
+  "console_errors": [],
+  "play_mode_exited": true,
+  "files": [],
+  "stop_reason": null
+}
+```
+
+- `status`: `"OK"` 또는 `"STOP"`
+- `verdict`: `"pass"`, `"fail"`, `"needs_human"`
+
+STOP 조건
+
+| 조건 | 이유 문구 |
+| --- | --- |
+| 서브에이전트가 `STOP`을 돌려줬다(Editor에 닿지 않음 포함) | 그 `stop_reason` |
+| `checks`에 `"fail"`이 있다 | Play 확인 실패: {조건} |
+| `console_errors`가 비어 있지 않다 | Play 중 오류 {n}개 |
+| `play_mode_exited`가 false | Play 모드가 끝나지 않음 |
+| `checks`가 5단계 `play`보다 적다 | Play 조건 {a}개 중 {b}개만 확인 |
+
+- `fail`로 STOP하면 「자율 루프 STOP」 절에 실패한 조건과 증거를 적고, 사람이 고쳐야 할 곳이 EditMode로 확인 가능한 로직이면 2단계(Red)로 돌아가 테스트부터 더하라고 적는다.
+- `needs_human`은 STOP이 아니다. 「사람이 볼 것」 목록에 캡처 경로와 함께 남긴다.
+
+## 7단계. Refactor (서브에이전트)
 
 요청
 
@@ -327,11 +428,11 @@ STOP 조건
 | `lint`가 `"fail"` | 코드 스타일 검사 실패 |
 | 테스트 파일 해시가 Red 때와 다르다 | 테스트 파일이 바뀜: {파일} |
 
-## 6단계. 커밋 (서브에이전트)
+## 8단계. 커밋 (서브에이전트)
 
 이 세션이 먼저 커밋할 파일을 정한다.
 
-1. `issue-{N}.md` + Red·Green·Refactor JSON의 `files`를 합친다.
+1. `issue-{N}.md` + Red·Green·화면 연결·Play 확인·Refactor JSON의 `files`를 합친다. 씬·프리팹은 화면 연결 `files`에서 온다.
 2. 새로 생긴 `.cs`·폴더마다 Unity가 만든 `.meta`를 붙인다(`git status --porcelain`에 보이는 것만).
 3. `git status --porcelain`의 변경 가운데 이 목록에 없는 것이 있으면 STOP(「이번 이슈 밖의 변경: {파일}」). 0단계에서 트리가 깨끗했으므로 다른 변경은 생기면 안 된다.
 
@@ -402,17 +503,22 @@ STOP 상태로 끝나면 커밋하지 않은 `4.Domain` 변경이 남아 Stop �
 | 시나리오 | OK | 정상 4, 경계 3, 예외 2, 이미 동작 0 |
 | Red | OK | 새 테스트 9개 실패(구현 없음 8, 아직 안 함 1) |
 | Green | OK | 2번째 시도, 새 9/9 통과, 기존 42/42 |
+| 화면 연결 | OK | 연결 3, 확인 3 |
 | 검증 | OK | EditMode 3/3 met, Play 3개 |
+| Play | OK | pass 2, 사람이 볼 것 1 |
 | Refactor | OK | 고침 2, 건너뜀 0, 테스트 51/51 |
 | 커밋 | OK | a1b2c3d feat: 출석 이슈 2 오늘 보상 받기 |
 
-#### 「Play로 확인」 (사람이 볼 것)
+#### Play에서 자동으로 확인한 것
+- {criterion} — pass, {evidence}
+
+#### 「Play로 확인」 (사람이 볼 것: needs_human만)
 - [ ] {완료 조건 원문}
   - 볼 것: {what_to_see}
-  - 빠진 연결: {missing 또는 없음}
+  - 캡처: {evidence의 Screenshots 경로}
 
-#### 사람이 Unity Editor에서 할 일
-- [ ] {Green의 editor_tasks}
+#### 화면 연결에서 한 일
+- {done의 task와 target}
 
 #### 리팩터에서 남긴 것
 - {left의 항목, 없으면 없음}
@@ -420,5 +526,5 @@ STOP 상태로 끝나면 커밋하지 않은 `4.Domain` 변경이 남아 Stop �
 
 - 건너뛴 단계는 결과를 `건너뜀`으로 쓴다(EditMode 없음 이슈의 Red·Green).
 - STOP한 이슈는 그 뒤 단계를 `-`로 쓰고, 「자율 루프 STOP」 절에 적은 이유를 한 줄 붙인다.
-- 「Play로 확인」은 사이클 4단계를 대신하지 않는다. 사람이 Play로 보기 전까지 그 이슈는 다 끝난 것이 아니라고 마지막에 한 줄 적는다.
+- 사람이 볼 것(needs_human)이 하나라도 남았으면, 사람이 그것을 보기 전까지 그 이슈는 다 끝난 것이 아니라고 마지막에 한 줄 적는다. 없으면 적지 않는다.
 - 커밋은 했지만 push하지 않았다고 적는다.
