@@ -52,6 +52,12 @@ public class UI_AttendancePopup : MonoBehaviour
         // 4단계: 받기 영역을 그리고 닫힌 상태로 시작한다.
         Refresh();
         Close();
+
+        // 5단계: 오늘 아직 받지 않았으면 창을 자동으로 연다(한 번만 판단한다).
+        if (AttendanceManager.Instance.CanClaimToday)
+        {
+            Open();
+        }
     }
 
     private void OnDestroy()
