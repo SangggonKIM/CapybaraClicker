@@ -1,14 +1,14 @@
 ---
 name: tdd-green
-description: tdd-red로 만든 stub에 구현을 넣어, issue-{N}.md의 실패하는 EditMode 테스트를 모두 통과시킨다. 테스트는 고치지 않고, 시그니처와 spec-fixed.md의 규칙만큼만 구현한다. 씬·프리팹 연결과 「Play로 확인」은 사람이 Unity Editor에서 할 일로 정리해 넘긴다. "/tdd-green 1", "이슈 1 구현해 줘", "테스트 통과시켜 줘"처럼 TDD의 Green 단계를 할 때 쓴다.
-argument-hint: "[기능] 이슈번호 (예: 1, attendance 2)"
+description: tdd-red로 만든 stub에 구현을 넣어, issue-{N}.md의 실패하는 EditMode 테스트를 모두 통과시킨다. 테스트는 고치지 않고, 시그니처와 spec-fixed.md의 규칙만큼만 구현한다. 씬·프리팹 연결과 「Play로 확인」은 사람이 Unity Editor에서 할 일로 정리해 넘긴다. "/tdd-green fever 1", "/tdd-green 1", "이슈 1 구현해 줘", "테스트 통과시켜 줘"처럼 TDD의 Green 단계를 할 때 쓴다.
+argument-hint: "[기능] 이슈번호 (예: fever 1, attendance 2, 1)"
 ---
 
 # tdd-green
 
 `tdd-red`가 만든 stub의 `throw new NotImplementedException();`을 구현으로 바꿔 새 테스트를 모두 통과시킨다. 기존 테스트도 모두 통과해야 끝난 것이다.
 
-입력: `$ARGUMENTS` (이슈 번호. 앞에 기능 이름을 붙일 수 있다. 예: `1`, `attendance 1`)
+입력: `$ARGUMENTS` (기능 이름을 먼저 쓰고 이슈 번호를 쓴다. 예: `fever 1`, `attendance 2`. 기능 이름은 `Docs/features/`의 폴더 이름이다. 기능 이름 없이 번호만 줄 수도 있다. 예: `1`)
 
 ## 원칙
 
@@ -25,10 +25,11 @@ argument-hint: "[기능] 이슈번호 (예: 1, attendance 2)"
 ## 문서 자리
 
 - 기능 문서는 `Docs/features/{기능}/`에 있다(`git ls-files Docs`로 대소문자를 확인한다).
-- `{기능}`은 `$ARGUMENTS`에 있으면 그것을, 없으면 `issue-{N}.md`가 있는 기능 폴더를 찾는다. 둘 이상이면 **멈추고** 묻는다.
+- `{기능}`은 `$ARGUMENTS`에 있으면 그것을 쓴다. 그 이름의 폴더가 `Docs/features/` 아래에 없으면 **멈추고** 있는 폴더 목록을 알린다.
+- 기능 이름이 없으면 `Docs/features/` 아래 `issues.md`가 있는 폴더가 하나뿐일 때만 그것을 쓴다. 둘 이상이면 **멈추고** 어느 기능인지 묻는다(`fever 1`처럼 기능 이름을 먼저 쓰라고 알린다).
 - 아래 경우에는 **멈추고** 알린다.
-  - `issue-{N}.md`가 없다 → 먼저 `/test-scenarios {N}`
-  - 시그니처 1.1장의 stub 파일이나 시나리오에 해당하는 테스트 파일이 없다 → 먼저 `/tdd-red {N}`
+  - `issue-{N}.md`가 없다 → 먼저 `/test-scenarios {기능} {N}`
+  - 시그니처 1.1장의 stub 파일이나 시나리오에 해당하는 테스트 파일이 없다 → 먼저 `/tdd-red {기능} {N}`
 
 ## 먼저 읽을 것
 

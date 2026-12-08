@@ -1,14 +1,14 @@
 ---
 name: test-scenarios
-description: issues.md의 이슈 하나를 구현하기 전에 클래스·메서드·프로퍼티 시그니처를 먼저 정하고, 그 시그니처와 완료 조건으로 정상·경계·예외 테스트 시나리오를 뽑아 docs/features/{기능}/issue-{N}.md에 적는다. "/test-scenarios 1", "이슈 1 시그니처 정해 줘", "이슈 2 테스트 시나리오 뽑아 줘"처럼 이슈 구현을 테스트부터 시작할 때 쓴다. 구현 코드와 테스트 코드는 쓰지 않는다.
-argument-hint: "[기능] 이슈번호 (예: 1, attendance 2)"
+description: issues.md의 이슈 하나를 구현하기 전에 클래스·메서드·프로퍼티 시그니처를 먼저 정하고, 그 시그니처와 완료 조건으로 정상·경계·예외 테스트 시나리오를 뽑아 docs/features/{기능}/issue-{N}.md에 적는다. "/test-scenarios fever 1", "/test-scenarios 1", "피버 이슈 1 시그니처 정해 줘", "이슈 2 테스트 시나리오 뽑아 줘"처럼 이슈 구현을 테스트부터 시작할 때 쓴다. 구현 코드와 테스트 코드는 쓰지 않는다.
+argument-hint: "[기능] 이슈번호 (예: fever 1, attendance 2, 1)"
 ---
 
 # test-scenarios
 
 이슈 하나를 구현하기 전에 시그니처를 먼저 정하고, 이슈의 완료 조건으로 테스트 시나리오를 뽑는다. 다음 단계에서 이 시나리오를 실패하는 테스트로 바꾼다. 이 Skill은 문서만 만든다.
 
-입력: `$ARGUMENTS` (이슈 번호. 앞에 기능 이름을 붙일 수 있다. 예: `1`, `attendance 1`)
+입력: `$ARGUMENTS` (기능 이름을 먼저 쓰고 이슈 번호를 쓴다. 예: `fever 1`, `attendance 2`. 기능 이름은 `Docs/features/`의 폴더 이름이다. 기능 이름 없이 번호만 줄 수도 있다. 예: `1`)
 
 ## 원칙
 
@@ -27,7 +27,8 @@ argument-hint: "[기능] 이슈번호 (예: 1, attendance 2)"
 - 기능 문서는 `docs/features/{기능}/`에 있다. git에는 대문자 `Docs/`로 올라가 있으니 `git ls-files Docs`로 실제 대소문자를 확인하고 그대로(`Docs/features/{기능}/`) 쓴다.
 - `{기능}`을 고르는 법
   - `$ARGUMENTS`에 기능 이름이 있으면 그것을 쓴다.
-  - 없으면 `Docs/features/` 아래 `issues.md`가 있는 폴더를 찾는다. 하나뿐이면 그것을 쓰고, 둘 이상이면 **멈추고** 어느 기능인지 묻는다.
+  - 없으면(번호만 있으면) `Docs/features/` 아래 `issues.md`가 있는 폴더를 찾는다. 하나뿐일 때만 그것을 쓰고, 둘 이상이면 **멈추고** 어느 기능인지 묻는다(`fever 1`처럼 기능 이름을 먼저 쓰라고 알린다).
+  - 기능 이름이 `Docs/features/` 아래 폴더에 없으면 **멈추고** 있는 폴더 목록을 보여 준다.
 - 이슈 번호가 비었거나 `issues.md`에 그 번호의 이슈가 없으면 **멈추고** 있는 이슈 목록을 보여 준다.
 - 결과 문서는 `Docs/features/{기능}/issue-{N}.md` 하나다. 이미 있으면 읽고, 사람이 다시 만들자고 하기 전에는 덮어쓰지 않는다(빈 장만 채운다).
 
@@ -168,5 +169,5 @@ argument-hint: "[기능] 이슈번호 (예: 1, attendance 2)"
 - 만든·고친 문서와 경로
 - 사람이 정한 것 가운데 추천과 다르게 간 것
 - 정해야 할 것으로 올렸다가 확정한 것
-- 다음 단계: 시나리오를 `Assets/01_Script/Tests/Editor/{기능}`의 실패하는 EditMode 테스트로 바꾼다
+- 다음 단계: 시나리오를 `Assets/01_Script/Tests/Editor/{기능}`의 실패하는 EditMode 테스트로 바꾼다(`/tdd-red {기능} {N}`)
 - 커밋하지 않았다면 "커밋하지 않았다"고 적는다

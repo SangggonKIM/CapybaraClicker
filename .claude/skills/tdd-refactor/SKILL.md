@@ -1,14 +1,14 @@
 ---
 name: tdd-refactor
-description: tdd-green으로 테스트를 통과시킨 이슈의 코드를, EditMode 테스트가 계속 통과하는 상태를 지키면서 고친다. 이번 이슈에서 만들거나 바꾼 파일만 중복·이름·단일 책임·불필요한 복잡도·규칙 위반 다섯 가지로 점검하고, 승인받은 것만 하나씩 고친다. "/tdd-refactor 1", "이슈 1 리팩터링해 줘", "코드 정리해 줘"처럼 TDD의 Refactor 단계를 할 때 쓴다. 새 기능은 넣지 않는다.
-argument-hint: "[기능] 이슈번호 (예: 1, attendance 2)"
+description: tdd-green으로 테스트를 통과시킨 이슈의 코드를, EditMode 테스트가 계속 통과하는 상태를 지키면서 고친다. 이번 이슈에서 만들거나 바꾼 파일만 중복·이름·단일 책임·불필요한 복잡도·규칙 위반 다섯 가지로 점검하고, 승인받은 것만 하나씩 고친다. "/tdd-refactor fever 1", "/tdd-refactor 1", "이슈 1 리팩터링해 줘", "코드 정리해 줘"처럼 TDD의 Refactor 단계를 할 때 쓴다. 새 기능은 넣지 않는다.
+argument-hint: "[기능] 이슈번호 (예: fever 1, attendance 2, 1)"
 ---
 
 # tdd-refactor
 
 테스트가 통과하는 상태를 지키면서 이번 이슈 코드의 구조를 고친다. 동작은 바꾸지 않는다.
 
-입력: `$ARGUMENTS` (이슈 번호. 앞에 기능 이름을 붙일 수 있다. 예: `1`, `attendance 1`)
+입력: `$ARGUMENTS` (기능 이름을 먼저 쓰고 이슈 번호를 쓴다. 예: `fever 1`, `attendance 2`. 기능 이름은 `Docs/features/`의 폴더 이름이다. 기능 이름 없이 번호만 줄 수도 있다. 예: `1`)
 
 ## 원칙
 
@@ -25,7 +25,8 @@ argument-hint: "[기능] 이슈번호 (예: 1, attendance 2)"
 ## 문서 자리
 
 - 기능 문서는 `Docs/features/{기능}/`에 있다(`git ls-files Docs`로 대소문자를 확인한다).
-- `{기능}`은 `$ARGUMENTS`에 있으면 그것을, 없으면 `issue-{N}.md`가 있는 기능 폴더를 찾는다. 둘 이상이면 **멈추고** 묻는다.
+- `{기능}`은 `$ARGUMENTS`에 있으면 그것을 쓴다. 그 이름의 폴더가 `Docs/features/` 아래에 없으면 **멈추고** 있는 폴더 목록을 알린다.
+- 기능 이름이 없으면 `Docs/features/` 아래 `issues.md`가 있는 폴더가 하나뿐일 때만 그것을 쓴다. 둘 이상이면 **멈추고** 어느 기능인지 묻는다(`fever 1`처럼 기능 이름을 먼저 쓰라고 알린다).
 - `issue-{N}.md`가 없으면 **멈추고** 알린다.
 
 ## 단계
