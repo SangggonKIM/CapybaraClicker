@@ -20,16 +20,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 용어
 
-| 기획의 말 | 코드 이름 |
-| --- | --- |
-| 카피바라 | Capybara |
-| 오리의 자동 공격 | AutoClicker |
-| 골드·젬 | CurrencyType.Gold, CurrencyType.Gem |
-| 재화 | Currency |
-| 클릭 파워·자동 파워 | ClickPower, AutoPower |
-| 업그레이드 | UpgradeType, UpgradeSpec |
-| 계정 | Account, PlayerId |
-| 출석 | AttendanceManager |
+
+| 기획의 말       | 코드 이름                               |
+| ----------- | ----------------------------------- |
+| 카피바라        | Capybara                            |
+| 오리의 자동 공격   | AutoClicker                         |
+| 골드·젬        | CurrencyType.Gold, CurrencyType.Gem |
+| 재화          | Currency                            |
+| 클릭 파워·자동 파워 | ClickPower, AutoPower               |
+| 업그레이드       | UpgradeType, UpgradeSpec            |
+| 계정          | Account, PlayerId                   |
+| 출석          | AttendanceManager                   |
+
 
 ## 파일 자리
 
@@ -64,15 +66,17 @@ GameScene은 묶음용 빈 오브젝트 `--- Manager ---`, `--- Click ---`, `---
 
 Microsoft .NET 코딩 컨벤션을 따른다.
 
-| 대상 | 규칙 | 예 |
-| --- | --- | --- |
-| 클래스·메서드·프로퍼티·이벤트 | PascalCase | Capybara, Hit, ClickPower |
-| private 필드 | _camelCase | _clickPower |
-| 매개변수·지역 변수 | camelCase | damage |
-| const·static readonly | PascalCase | MaxLevel |
-| 인터페이스 | I + PascalCase | IFeedback |
-| 들여쓰기 | 공백 4칸 | |
-| 중괄호 | 새 줄에서 연다 | |
+
+| 대상                    | 규칙             | 예                         |
+| --------------------- | -------------- | ------------------------- |
+| 클래스·메서드·프로퍼티·이벤트      | PascalCase     | Capybara, Hit, ClickPower |
+| private 필드            | \_camelCase    | \_clickPower              |
+| 매개변수·지역 변수            | camelCase      | damage                    |
+| const·static readonly | PascalCase     | MaxLevel                  |
+| 인터페이스                 | I + PascalCase | IFeedback                 |
+| 들여쓰기                  | 공백 4칸          |                           |
+| 중괄호                   | 새 줄에서 연다       |                           |
+
 
 Unity에서 더 지키는 것:
 
@@ -92,7 +96,6 @@ Git 훅은 Husky.Net(`dotnet-tools.json`, `core.hooksPath = .husky`)으로 걸�
 
 - 기능 개발은 항상 `main` 브랜치에서 진행한다. 별도 브랜치를 만들지 않고 `main`에 바로 커밋하고 push한다.
 - 변경사항이 많으면 한 커밋에 몰아넣지 않고 의미 있는 작업 단위로 나눠 커밋한다. 한 커밋에는 한 가지 목적의 변경만 담고, 그 변경에 딸린 씬·프리팹·`.meta`는 같은 커밋에 둔다.
-
 - 커밋 메시지 제목은 `type: 설명` 형식이어야 한다. 형식이 다르면 `.husky/commit-msg`가 커밋을 막는다.
   - 허용 type: `asset`, `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`
   - `type(범위): 설명`, `type!: 설명` 형태도 통과한다.
@@ -104,10 +107,32 @@ Git 훅은 Husky.Net(`dotnet-tools.json`, `core.hooksPath = .husky`)으로 걸�
 
 - 코드를 고친 뒤에는 Unity Console에 컴파일 오류가 없는지 확인한다.
 - `main`에 `Assets/01_Script/**/*.cs` 변경이 push되면 `.github/workflows/gemini-commit-review.yml`이 Gemini로 커밋을 리뷰한다. 리뷰 기준은 `Docs/CodeReviewGuide.md`(`GEMINI.md`에서 불러옴)이며, 프로젝트 규칙을 바꾸면 이 문서도 함께 맞춘다.
-
 - `Assets/01_Script/Ingame` 아래 C# 파일을 다룰 때는 `.claude/rules/ingame.md`를 읽는다.
 - `Assets/01_Script/Outgame`과 `Assets/01_Script/UI` 아래 C# 파일을 다룰 때는 `.claude/rules/outgame.md`를 읽는다.
 
+## TDD 이슈 사이클
+
+`docs/features/{기능}/[issues.md](http://issues.md)`의 이슈는 한 이슈씩 이 순서로 만든다. N은 이슈 번호다.
+
+1\. `/test-scenarios N`: 시그니처와 테스트 시나리오를 정한다 (Skill)
+
+2\. `/tdd-red N`: 실패하는 테스트와 stub을 쓴다 (Skill)
+
+3\. `/tdd-green N`: 테스트가 모두 통과하는 만큼만 구현한다 (Skill)
+
+4\. 화면 연결과 Play 확인: Green이 만들지 않은 화면을 연결하고, 「Play로 확인」 완료 조건은 사람이 Play에서 본다
+
+5\. `ac-verifier` 에이전트: 완료 조건을 따로 검증한다. 테스트 통과가 완료 조건 충족은 아니다
+
+6\. `/tdd-refactor N`: 테스트를 지키며 구조를 고친다. 테스트가 깨지면 바로 되돌린다
+
+7\. 커밋
+
+단계마다 사람이 결과를 본다. 사람이 부르지 않은 다음 단계를 스스로 시작하지 않는다.
+
+완료 조건 검증이나 Play에서 빠진 곳이 나오면, EditMode 테스트로 확인할 수 있는 것은 실패하는 테스트부터 더한다(2단계로 돌아간다).
+
 ## 단위 테스트
+
 - `4.Domain`이나 명세 코드를 고친 뒤에는 EditMode 테스트를 돌려 모두 통과해야 끝난 것이다. 테스트가 실패하면 테스트를 고치지 말고 어떤 테스트가 왜 실패했는지 알린다.
 - 테스트는 `Assets/01_Script/Tests/Editor`에 둔다.
