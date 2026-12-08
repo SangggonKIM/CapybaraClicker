@@ -53,7 +53,7 @@ public class AttendanceRewardTableSO : ScriptableObject
 public class UI_AttendancePopup : MonoBehaviour
 {
     [SerializeField] private AttendanceRewardTableSO _rewardTable;  // 이슈 2에서 AttendanceManager 쪽으로 옮긴다
-    [SerializeField] private GameObject _window;                    // 열고 닫을 자식 Window
+    [SerializeField] private CanvasGroup _canvasGroup;              // 루트의 CanvasGroup. 열고 닫을 때 알파·입력을 함께 바꾼다
     [SerializeField] private Button _openButton;                    // HUD의 AttendanceButton
     [SerializeField] private Button _closeButton;                   // CloseButton
     [SerializeField] private UI_AttendanceSlot[] _slots;            // Slot1~Slot7 순서
@@ -99,9 +99,11 @@ UI 두 클래스의 실패는 Inspector 연결 실수를 Play 시작 때 Console
 
 - `Validate()`는 칸 수만 검사한다. 금액 검증은 `Currency` 생성자에 맡긴다(`spec-fixed.md` 2.1).
 - 이슈 1에서는 팝업이 보상 표를 `[SerializeField]`로 직접 받는다. 이슈 2에서 `AttendanceManager`를 거치게 바꾼다.
-- 창은 자식 `Window`를 켜고 꺼서 열고 닫는다. 스크립트가 붙은 루트는 늘 켜 둬서 이슈 5의 자동 열기가 `Start`에서 돌 수 있게 한다.
-  - 프리팹 루트 바로 아래에 있던 `Confetti`는 창을 닫아도 남지 않도록 Unity Editor에서 `Window` 아래로 옮긴다. 코드는 바꾸지 않는다.
+- 창은 프리팹 루트에 붙인 `CanvasGroup`으로 열고 닫는다. 닫을 때 `alpha = 0`, `blocksRaycasts = false`, `interactable = false`로, 열 때 그 반대로 둔다. 스크립트가 붙은 루트는 늘 켜 둬서 이슈 5의 자동 열기가 `Start`에서 돌 수 있게 한다.
+  - 처음에는 자식 `Window`를 켜고 끄기로 했다. Play로 확인하다가, 루트에 있는 화면 전체 `Image`(검정, 알파 0.92, `raycastTarget` 켜짐)가 창을 닫아도 남아 HUD 입력을 가로채는 것을 찾아 바꿨다(2026-12-08).
+  - `CanvasGroup`이 루트 아래를 모두 숨기므로 `Confetti`는 옮기지 않는다. 프리팹 계층과 자식 이름은 그대로 둔다.
 - 칸의 `Day` 글자는 `"{day}일차"`, `Amount` 글자는 `Currency.ToFormattedString()`이고, 재화 종류는 아이콘으로 보인다.
+  - 프리팹의 `Day` 글자는 `overflowMode = Linked`로 `Amount`에 이어져 있어 `Amount`를 덮어썼다. `Day`를 `Overflow`로 바꾸고 이어진 글자를 끊는다(2026-12-08).
 - HUD의 `AttendanceButton`은 팝업이 `_openButton`으로 받아 `Start`에서 `AddListener`로 연결한다(`UI_UpgradeItem`과 같다).
 
 ## 2. 테스트 시나리오
@@ -143,8 +145,11 @@ UI 두 클래스의 실패는 Inspector 연결 실수를 Play 시작 때 Console
 
 ## 4. Play로 확인
 
-- [ ] Given GameScene을 Play 중일 때, When HUD의 출석 버튼을 누르면, Then 출석 창이 열린다.
-- [ ] Given 출석 창이 열려 있을 때, When `CloseButton`을 누르면, Then 창이 닫힌다.
-- [ ] Given 출석 창이 열려 있을 때, When 7칸을 보면, Then 칸마다 보상 표의 일차, 금액, 재화 아이콘이 보인다(1·2·4·5일차 100 골드, 3·6·7일차 5 젬).
-- [ ] Given 보상 표 에셋에서 1일차 금액을 바꿨을 때, When 다시 Play해서 창을 열면, Then 1일차 칸에 바꾼 금액이 보인다.
-- [ ] Given 세로 해상도 1080×2400일 때, When 창을 열면, Then 글자가 `LilitaOne SDF` 또는 `ONE-Mobile-POP SDF`로 보이고 칸이 화면 안에 들어온다.
+- [x] Given GameScene을 Play 중일 때, When HUD의 출석 버튼을 누르면, Then 출석 창이 열린다.
+  - 처음 확인(2026-12-08)에서는 닫힌 창 루트의 화면 전체 `Image`가 클릭을 가로채 실패했다. `CanvasGroup`으로 열고 닫게 바꾼 뒤 통과했다. 창을 닫은 뒤에도 HUD 입력이 막히지 않는다.
+- [x] Given 출석 창이 열려 있을 때, When `CloseButton`을 누르면, Then 창이 닫힌다.
+- [x] Given 출석 창이 열려 있을 때, When 7칸을 보면, Then 칸마다 보상 표의 일차, 금액, 재화 아이콘이 보인다(1·2·4·5일차 100 골드, 3·6·7일차 5 젬).
+  - 처음 확인(2026-12-08)에서는 `Day` 글자의 Linked 넘침이 `Amount`를 덮어써 금액이 비어 보였다. `Day`를 `Overflow`로 바꾼 뒤 통과했다.
+- [x] Given 보상 표 에셋에서 1일차 금액을 바꿨을 때, When 다시 Play해서 창을 열면, Then 1일차 칸에 바꾼 금액이 보인다.
+  - 1일차를 250으로 바꿔 확인하고 100으로 되돌렸다.
+- [x] Given 세로 해상도 1080×2400일 때, When 창을 열면, Then 글자가 `LilitaOne SDF` 또는 `ONE-Mobile-POP SDF`로 보이고 칸이 화면 안에 들어온다.
