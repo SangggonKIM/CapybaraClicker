@@ -131,6 +131,7 @@ UI 두 클래스의 실패는 Inspector 연결 실수를 Play 시작 때 Console
 - [x] [예외] `AttendanceReward.ToCurrency` — 금액이 `double.NaN`이면 `ArgumentOutOfRangeException`이 난다
 - [x] [예외] `AttendanceReward.ToCurrency` — 금액이 `double.PositiveInfinity`이면 `ArgumentOutOfRangeException`이 난다
 - [x] [예외] `AttendanceReward.ToCurrency` — 종류가 `CurrencyType.Count`이면 `ArgumentOutOfRangeException`이 난다
+- [ ] [예외] `AttendanceReward.ToCurrency` — 종류가 정의되지 않은 값 `(CurrencyType)99`이면 `ArgumentOutOfRangeException`이 난다
 - [x] [예외] `AttendanceRewardTableSO.Validate` — `_rewards`가 null이면 `InvalidOperationException`이 나고 메시지에 0이 들어 있다
 
 ## 3. 완료 조건 대조
@@ -141,7 +142,7 @@ UI 두 클래스의 실패는 Inspector 연결 실수를 Play 시작 때 Console
 | 칸 수가 7이 아닌 보상 표(6칸, 8칸, 빈 표)를 검사하면 몇 칸인지 적힌 예외가 난다 | 2.2 `Validate` 6칸·8칸·0칸 |
 | 금액이 음수이거나 NaN인 칸을 `Currency`로 바꾸면 예외가 난다 | 2.3 `ToCurrency` -1·NaN |
 | 3일차가 5 젬인 보상 표에서 3일차 보상을 `Currency`로 바꾸면 `CurrencyType.Gem` 5가 나온다 | 2.1 `Rewards` 3일차 |
-| 완료 조건 밖에서 더한 시나리오 | 2.1 `ToCurrency` 골드 100·젬 5, 2.1 `Rewards` 순서, 2.2 `ToCurrency` 금액 0, 2.3 `ToCurrency` Infinity·`Count`, 2.3 `Validate` null |
+| 완료 조건 밖에서 더한 시나리오 | 2.1 `ToCurrency` 골드 100·젬 5, 2.1 `Rewards` 순서, 2.2 `ToCurrency` 금액 0, 2.3 `ToCurrency` Infinity·`Count`·정의되지 않은 종류(ac-verifier 제안), 2.3 `Validate` null |
 
 ## 4. Play로 확인
 
