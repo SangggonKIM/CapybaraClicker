@@ -90,3 +90,6 @@ Tools/Lint/obj/
 .claude/skills/archify/
 .claude/skills/archify-pr/
 skills-lock.json
+
+# Play 확인 캡처
+Screenshots/
