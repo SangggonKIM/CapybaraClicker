@@ -29,6 +29,12 @@ public class Capybara : MonoBehaviour
         // 피격 연출에 타격 정보를 넘겨 재생한다
         _feedbackContainer.Play(clickInfo);
 
+        // 플레이어가 직접 누른 타격이면 피버 게이지에 넣는다
+        if (clickType == ClickType.Manual)
+        {
+            FeverManager.Instance.AddClick();
+        }
+
         // 3. Sound
         // 4. Camera
         // 5. Damage
