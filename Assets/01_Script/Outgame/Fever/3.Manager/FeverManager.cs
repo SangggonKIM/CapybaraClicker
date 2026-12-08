@@ -11,8 +11,14 @@ public class FeverManager : SingletonBehaviour<FeverManager>
     // 피버 상태
     public IReadOnlyFever Fever => _fever;
 
+    // 피버 중 대미지 배율
+    public double DamageMultiplier => _fever.DamageMultiplier;
+
     // 게이지가 바뀌면 바뀐 피버 상태를 담아 알린다
     public event Action<IReadOnlyFever> OnGaugeChanged;
+
+    // 피버가 시작되면 피버 시간(초)을 담아 알린다
+    public event Action<float> OnFeverStarted;
 
     protected override void Awake()
     {
@@ -29,17 +35,21 @@ public class FeverManager : SingletonBehaviour<FeverManager>
         _fever = new Fever(_spec.Spec);
     }
 
-    // 플레이어 클릭 하나를 게이지에 넣고, 게이지가 바뀌었으면 OnGaugeChanged를 낸다
+    // 플레이어 클릭 하나를 게이지에 넣고, 피버가 시작되면 OnFeverStarted, 게이지만 바뀌면 OnGaugeChanged를 낸다
     public void AddClick()
     {
         // 클릭을 넣기 전 게이지를 기억한다
         int before = _fever.GaugeCount;
 
         // 클릭을 게이지에 넣는다
-        _fever.TryAddClick();
+        bool started = _fever.TryAddClick();
 
-        // 게이지가 바뀌었을 때만 알린다
-        if (_fever.GaugeCount != before)
+        // 피버가 시작됐으면 피버 시간을 담아 알린다
+        if (started)
+        {
+            OnFeverStarted?.Invoke(_spec.Spec.Duration);
+        }
+        else if (_fever.GaugeCount != before)
         {
             OnGaugeChanged?.Invoke(_fever);
         }

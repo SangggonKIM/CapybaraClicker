@@ -243,6 +243,8 @@ MonoBehaviour:
   _fill: {fileID: 1645981922119827633}
   _percent: {fileID: 8877124362840563810}
   _banner: {fileID: 1304464863753255042}
+  _normalFillSprite: {fileID: 21300000, guid: 3ca31c7467544bd0b9de93c99ed3c922, type: 3}
+  _feverFillSprite: {fileID: 21300000, guid: 0db8b092e8d74ba2a417a0b3d1baf8bb, type: 3}
 --- !u!1 &4262963090430781380
 GameObject:
   m_ObjectHideFlags: 0

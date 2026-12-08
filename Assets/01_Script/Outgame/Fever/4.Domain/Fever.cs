@@ -3,6 +3,9 @@ using System;
 // 기획 값을 검증하고 피버 게이지를 올리는 엔티티
 public class Fever : IReadOnlyFever
 {
+    // 피버 중 대미지 배율 (spec-fixed 1.2)
+    private const double FeverDamageMultiplier = 2d;
+
     private readonly FeverSpec _spec;
 
     // 피버가 아닐 때 누른 플레이어 클릭 수
@@ -16,6 +19,9 @@ public class Fever : IReadOnlyFever
 
     // 피버 중인지
     public bool IsFever { get; private set; }
+
+    // 피버 중이면 FeverDamageMultiplier, 아니면 1
+    public double DamageMultiplier => IsFever ? FeverDamageMultiplier : 1d;
 
     // 기획 값을 검사하고 게이지 0, 피버 아님으로 시작한다
     public Fever(FeverSpec spec)
@@ -44,17 +50,26 @@ public class Fever : IReadOnlyFever
         IsFever = false;
     }
 
-    // 게이지를 1 올린다. 이슈 1에서는 피버를 시작하지 않으므로 늘 false를 돌려준다(시작은 이슈 2)
+    // 피버가 아니면 게이지를 1 올리고, 필요 클릭 수에 닿으면 피버를 시작하고 true를 돌려준다
     public bool TryAddClick()
     {
-        // 게이지가 필요 클릭 수에 닿았으면 더 세지 않는다
-        if (GaugeCount < _spec.RequiredClicks)
+        // 피버 중에는 게이지를 바꾸지 않는다
+        if (IsFever)
         {
-            // 게이지를 하나 올린다
-            GaugeCount++;
+            return false;
         }
 
-        // 피버 시작은 이슈 2에서 정하므로 늘 false다
-        return false;
+        // 게이지를 하나 올린다
+        GaugeCount++;
+
+        // 필요 클릭 수에 닿지 않았으면 피버를 시작하지 않는다
+        if (GaugeCount < _spec.RequiredClicks)
+        {
+            return false;
+        }
+
+        // 필요 클릭 수에 닿았으면 피버를 시작한다
+        IsFever = true;
+        return true;
     }
 }

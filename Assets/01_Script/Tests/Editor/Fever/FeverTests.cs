@@ -218,6 +218,161 @@ public class FeverTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new Fever(CreateSpec(RequiredClicks, float.NaN)));
     }
 
+    [Test]
+    public void 게이지_29에서_클릭하면_true를_돌려준다()
+    {
+        // 준비: 게이지 29의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 29);
+
+        // 실행·확인: 30번째 클릭은 true를 돌려줘야 한다.
+        Assert.That(fever.TryAddClick(), Is.True);
+    }
+
+    [Test]
+    public void 게이지_29에서_클릭하면_피버가_시작된다()
+    {
+        // 준비: 게이지 29의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 29);
+
+        // 실행: 30번째 클릭을 넣는다.
+        fever.TryAddClick();
+
+        // 확인: 피버 중이어야 한다.
+        Assert.That(fever.IsFever, Is.True);
+    }
+
+    [Test]
+    public void 게이지_29에서_클릭해_피버가_시작되면_게이지는_30이다()
+    {
+        // 준비: 게이지 29의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 29);
+
+        // 실행: 30번째 클릭을 넣는다.
+        fever.TryAddClick();
+
+        // 확인: 게이지는 30이어야 한다.
+        Assert.That(fever.GaugeCount, Is.EqualTo(30));
+    }
+
+    [Test]
+    public void 게이지_0이고_피버가_아니면_배율은_1이다()
+    {
+        // 준비: 게이지 0의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+
+        // 실행·확인: 배율은 1이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1d));
+    }
+
+    [Test]
+    public void 서른_번_눌러_피버가_시작되면_배율은_2다()
+    {
+        // 준비: 30번 눌러 피버를 시작한다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 30);
+
+        // 실행·확인: 배율은 2여야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2d));
+    }
+
+    [Test]
+    public void 게이지_28에서_클릭하면_피버가_아니다()
+    {
+        // 준비: 게이지 28의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 28);
+
+        // 실행: 29번째 클릭을 넣는다.
+        fever.TryAddClick();
+
+        // 확인: 피버가 아니어야 한다.
+        Assert.That(fever.IsFever, Is.False);
+    }
+
+    [Test]
+    public void 게이지_29이고_피버가_아니면_배율은_1이다()
+    {
+        // 준비: 게이지 29의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 29);
+
+        // 실행·확인: 배율은 1이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1d));
+    }
+
+    [Test]
+    public void 필요_클릭_수가_1이면_첫_클릭에_true를_돌려주고_피버가_시작된다()
+    {
+        // 준비: 필요 클릭 수 1의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(1, Duration));
+
+        // 실행: 첫 클릭을 넣는다.
+        bool result = fever.TryAddClick();
+
+        // 확인: true를 돌려주고 피버 중이어야 한다.
+        Assert.That(result, Is.True);
+        Assert.That(fever.IsFever, Is.True);
+    }
+
+    [Test]
+    public void 피버_중에_클릭_5번은_모두_false를_돌려준다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 30);
+
+        // 실행·확인: 5번 모두 false여야 한다.
+        for (int i = 0; i < 5; i++)
+        {
+            Assert.That(fever.TryAddClick(), Is.False);
+        }
+    }
+
+    [Test]
+    public void 피버_중에_클릭_5번을_해도_게이지는_30이다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 30);
+
+        // 실행: 클릭을 5번 더 넣는다.
+        AddClicks(fever, 5);
+
+        // 확인: 게이지는 30 그대로여야 한다.
+        Assert.That(fever.GaugeCount, Is.EqualTo(30));
+    }
+
+    [Test]
+    public void 피버_중에_클릭_5번을_해도_피버는_계속된다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 30);
+
+        // 실행: 클릭을 5번 더 넣는다.
+        AddClicks(fever, 5);
+
+        // 확인: 피버 중 그대로여야 한다.
+        Assert.That(fever.IsFever, Is.True);
+    }
+
+    [Test]
+    public void 피버_중에_클릭_5번을_해도_배율은_2다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 30);
+
+        // 실행: 클릭을 5번 더 넣는다.
+        AddClicks(fever, 5);
+
+        // 확인: 배율은 2 그대로여야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(2d));
+    }
+
     // 클릭을 count번 넣는다.
     private static void AddClicks(Fever fever, int count)
     {

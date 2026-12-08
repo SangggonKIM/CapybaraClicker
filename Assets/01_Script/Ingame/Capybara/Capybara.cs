@@ -20,6 +20,9 @@ public class Capybara : MonoBehaviour
 
     public void Hit(double damage, Vector2 hitPosition, ClickType clickType)
     {
+        // 피버 중이면 대미지에 배율을 곱한다
+        damage *= FeverManager.Instance.DamageMultiplier;
+
         // 대미지를 골드 재화로 만들어 얻는다
         CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, damage));
 
