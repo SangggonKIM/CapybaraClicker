@@ -1500,6 +1500,10 @@ MonoBehaviour:
   _icon: {fileID: 2658802494499777655}
   _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
+  _doneCover: {fileID: 3180888071232834133}
+  _check: {fileID: 2515634476213366687}
+  _highlight: {fileID: 8337093536027162986}
+  _readyBg: {fileID: 8528865487573451863}
 --- !u!1 &2480922812994164041
 GameObject:
   m_ObjectHideFlags: 0
@@ -2508,6 +2512,10 @@ MonoBehaviour:
   _icon: {fileID: 8393790245787680398}
   _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
+  _doneCover: {fileID: 3505399480894342143}
+  _check: {fileID: 3545960024375413545}
+  _highlight: {fileID: 227786356711267829}
+  _readyBg: {fileID: 8145860278890285090}
 --- !u!1 &3505399480894342143
 GameObject:
   m_ObjectHideFlags: 0
@@ -3155,6 +3163,10 @@ MonoBehaviour:
   _icon: {fileID: 8939073075916840703}
   _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
+  _doneCover: {fileID: 7462613060015558052}
+  _check: {fileID: 4529991664441290956}
+  _highlight: {fileID: 8036426712072092748}
+  _readyBg: {fileID: 961034680065276937}
 --- !u!1 &4228153180196696965
 GameObject:
   m_ObjectHideFlags: 0
@@ -4216,6 +4228,10 @@ MonoBehaviour:
   _icon: {fileID: 163187967821032158}
   _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
+  _doneCover: {fileID: 6533746633915063146}
+  _check: {fileID: 491571072753483435}
+  _highlight: {fileID: 2710947669530066531}
+  _readyBg: {fileID: 7876190362890076811}
 --- !u!1 &5150048018684807441
 GameObject:
   m_ObjectHideFlags: 0
@@ -4314,6 +4330,10 @@ MonoBehaviour:
   _icon: {fileID: 253717487247092963}
   _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
+  _doneCover: {fileID: 4283540857134667571}
+  _check: {fileID: 6962033446622048323}
+  _highlight: {fileID: 5577494708770463356}
+  _readyBg: {fileID: 1334904362845152736}
 --- !u!1 &5243079511635986155
 GameObject:
   m_ObjectHideFlags: 0
@@ -5597,6 +5617,10 @@ MonoBehaviour:
   _icon: {fileID: 1965269801438480943}
   _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
+  _doneCover: {fileID: 382909701115992128}
+  _check: {fileID: 1249242409777110732}
+  _highlight: {fileID: 4766812194821520756}
+  _readyBg: {fileID: 3654192223735872200}
 --- !u!1 &6922429960797393624
 GameObject:
   m_ObjectHideFlags: 0
@@ -6648,7 +6672,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8480b9fab0f4ee14f9c309fe6b1bee23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendancePopup
-  _rewardTable: {fileID: 11400000, guid: d25247cb7a2b71f4887997744f060412, type: 2}
   _canvasGroup: {fileID: 6064855766236941860}
   _openButton: {fileID: 0}
   _closeButton: {fileID: 7265999942549944037}
@@ -6660,6 +6683,8 @@ MonoBehaviour:
   - {fileID: 5742042217611760467}
   - {fileID: 4714278132567747337}
   - {fileID: 5273329162047267731}
+  _claimButton: {fileID: 0}
+  _messageText: {fileID: 0}
 --- !u!225 &6064855766236941860
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -7169,3 +7194,7 @@ MonoBehaviour:
   _icon: {fileID: 4529252545050743970}
   _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
+  _doneCover: {fileID: 5658337139054362130}
+  _check: {fileID: 3302908021246154972}
+  _highlight: {fileID: 2345904187171976887}
+  _readyBg: {fileID: 53355879365892429}

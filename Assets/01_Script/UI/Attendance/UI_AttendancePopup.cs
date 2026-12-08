@@ -98,9 +98,15 @@ public class UI_AttendancePopup : MonoBehaviour
         _claimUseCase.Execute();
     }
 
-    // 받을 수 있는지에 따라 ClaimButton과 MessageText를 다시 정한다.
+    // 받을 수 있는지에 따라 ClaimButton과 MessageText를, 칸 상태에 따라 7칸을 다시 정한다.
     private void Refresh()
     {
+        // 7칸의 상태를 매니저에서 받아 다시 그린다
+        for (int i = 0; i < _slots.Length; i++)
+        {
+            _slots[i].SetState(AttendanceManager.Instance.GetSlotState(i + 1));
+        }
+
         bool canClaim = AttendanceManager.Instance.CanClaimToday;
         _claimButton.interactable = canClaim;
         _messageText.text = canClaim ? "오늘 출석 보상을 받으세요." : "내일 다시 오세요.";

@@ -11,6 +11,20 @@ public class UI_AttendanceSlot : MonoBehaviour
     [SerializeField] private Image _icon;
     [SerializeField] private Sprite _goldIcon;
     [SerializeField] private Sprite _gemIcon;
+    [SerializeField] private GameObject _doneCover;
+    [SerializeField] private GameObject _check;
+    [SerializeField] private GameObject _highlight;
+    [SerializeField] private GameObject _readyBg;
+
+    // 상태에 따라 오브젝트를 켜고 끈다: Claimed는 DoneCover·Check, Ready는 Highlight·ReadyBg, Pending은 모두 끈다
+    public void SetState(AttendanceSlotState state)
+    {
+        // 상태에 맞는 오브젝트만 켠다
+        _doneCover.SetActive(state == AttendanceSlotState.Claimed);
+        _check.SetActive(state == AttendanceSlotState.Claimed);
+        _highlight.SetActive(state == AttendanceSlotState.Ready);
+        _readyBg.SetActive(state == AttendanceSlotState.Ready);
+    }
 
     // 칸에 일차와 보상을 그린다. day는 1~7, reward는 이미 검증된 Currency다.
     public void SetReward(int day, Currency reward)

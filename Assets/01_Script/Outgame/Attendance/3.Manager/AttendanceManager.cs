@@ -52,6 +52,13 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         return _rewardTable.Rewards[day - 1].ToCurrency();
     }
 
+    // 지금 시계로 일차(1~7)의 칸 상태를 돌려준다
+    public AttendanceSlotState GetSlotState(int day)
+    {
+        // 지금 시계의 오늘 날짜로 기록에 물어본다
+        return _record.GetSlotState(day, _clock.Today);
+    }
+
     // 받을 수 있으면 상태를 바꾸고 알린 뒤 true, 아니면 아무것도 바꾸지 않고 false
     public bool TryClaim()
     {
