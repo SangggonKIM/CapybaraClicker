@@ -373,6 +373,304 @@ public class FeverTests
         Assert.That(fever.DamageMultiplier, Is.EqualTo(2d));
     }
 
+    [Test]
+    public void 피버가_막_시작됐으면_남은_시간은_10이다()
+    {
+        // 준비: 30번 눌러 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행·확인: 남은 시간은 10이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(10f).Within(1e-6));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_9점9면_false를_돌려준다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행·확인: 9.9초가 흘러도 끝나지 않아 false여야 한다.
+        Assert.That(fever.Tick(9.9f), Is.False);
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_9점9면_피버는_계속된다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 9.9초를 흘린다.
+        fever.Tick(9.9f);
+
+        // 확인: 피버 중이어야 한다.
+        Assert.That(fever.IsFever, Is.True);
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_5면_남은_시간은_5다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 5초를 흘린다.
+        fever.Tick(5f);
+
+        // 확인: 남은 시간은 5여야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(5f).Within(1e-6));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_5를_두_번_하면_두_번째가_true를_돌려준다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 5초를 두 번 흘린다.
+        fever.Tick(5f);
+        bool second = fever.Tick(5f);
+
+        // 확인: 두 번째는 true여야 한다.
+        Assert.That(second, Is.True);
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_5를_두_번_하면_피버가_아니다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 5초를 두 번 흘린다.
+        fever.Tick(5f);
+        fever.Tick(5f);
+
+        // 확인: 피버가 끝나야 한다.
+        Assert.That(fever.IsFever, Is.False);
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_5를_두_번_하면_게이지는_0이다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 5초를 두 번 흘린다.
+        fever.Tick(5f);
+        fever.Tick(5f);
+
+        // 확인: 게이지는 0이어야 한다.
+        Assert.That(fever.GaugeCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_5를_두_번_하면_배율은_1이다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 5초를 두 번 흘린다.
+        fever.Tick(5f);
+        fever.Tick(5f);
+
+        // 확인: 배율은 1이어야 한다.
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1d));
+    }
+
+    [Test]
+    public void Tick_15로_피버가_끝난_뒤_클릭_1번이면_게이지는_1이다()
+    {
+        // 준비: 피버를 시작해 15초로 끝낸다.
+        Fever fever = CreateStartedFever();
+        fever.Tick(15f);
+
+        // 실행: 클릭을 1번 넣는다.
+        fever.TryAddClick();
+
+        // 확인: 게이지는 1이어야 한다.
+        Assert.That(fever.GaugeCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void 피버가_끝난_뒤_30번_누르면_다시_피버가_시작된다()
+    {
+        // 준비: 피버를 시작해 끝낸다.
+        Fever fever = CreateStartedFever();
+        fever.Tick(15f);
+
+        // 실행: 30번 누른다.
+        AddClicks(fever, 30);
+
+        // 확인: 피버 중이어야 한다.
+        Assert.That(fever.IsFever, Is.True);
+    }
+
+    [Test]
+    public void 피버가_끝난_뒤_30번_눌러_다시_시작되면_남은_시간은_10이다()
+    {
+        // 준비: 피버를 시작해 끝낸다.
+        Fever fever = CreateStartedFever();
+        fever.Tick(15f);
+
+        // 실행: 30번 눌러 다시 시작한다.
+        AddClicks(fever, 30);
+
+        // 확인: 남은 시간은 10이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(10f).Within(1e-6));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_5를_한_번_하면_false를_돌려준다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행·확인: 5초만 흘렀으니 false여야 한다.
+        Assert.That(fever.Tick(5f), Is.False);
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_10이면_true를_돌려준다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행·확인: 정확히 10초면 끝나 true여야 한다.
+        Assert.That(fever.Tick(10f), Is.True);
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_10이면_피버가_아니다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 10초를 흘린다.
+        fever.Tick(10f);
+
+        // 확인: 피버가 끝나야 한다.
+        Assert.That(fever.IsFever, Is.False);
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_15면_true를_돌려준다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행·확인: 10초를 넘겨도 true여야 한다.
+        Assert.That(fever.Tick(15f), Is.True);
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_15면_게이지는_0이다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 15초를 흘린다.
+        fever.Tick(15f);
+
+        // 확인: 게이지는 0이어야 한다.
+        Assert.That(fever.GaugeCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 피버가_막_시작된_뒤_Tick_15면_남은_시간은_0이다()
+    {
+        // 준비: 피버를 시작한다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 15초를 흘린다.
+        fever.Tick(15f);
+
+        // 확인: 넘친 시간이 음수로 남지 않고 0이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void Tick_15로_피버가_끝난_뒤_Tick_1이면_false를_돌려준다()
+    {
+        // 준비: 피버를 시작해 15초로 끝낸다.
+        Fever fever = CreateStartedFever();
+        fever.Tick(15f);
+
+        // 실행·확인: 이미 끝났으니 false여야 한다.
+        Assert.That(fever.Tick(1f), Is.False);
+    }
+
+    [Test]
+    public void Tick_15로_피버가_끝난_뒤_Tick_1을_해도_게이지는_0이다()
+    {
+        // 준비: 피버를 시작해 15초로 끝낸다.
+        Fever fever = CreateStartedFever();
+        fever.Tick(15f);
+
+        // 실행: 1초를 더 흘린다.
+        fever.Tick(1f);
+
+        // 확인: 게이지는 0 그대로여야 한다.
+        Assert.That(fever.GaugeCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void 피버가_아니고_게이지_12에서_Tick_3이면_false를_돌려준다()
+    {
+        // 준비: 게이지 12의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 12);
+
+        // 실행·확인: 피버가 아니니 false여야 한다.
+        Assert.That(fever.Tick(3f), Is.False);
+    }
+
+    [Test]
+    public void 피버가_아니고_게이지_12에서_Tick_3을_해도_게이지는_12다()
+    {
+        // 준비: 게이지 12의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 12);
+
+        // 실행: 3초를 흘린다.
+        fever.Tick(3f);
+
+        // 확인: 게이지는 12 그대로여야 한다.
+        Assert.That(fever.GaugeCount, Is.EqualTo(12));
+    }
+
+    [Test]
+    public void 피버가_아니고_게이지_12에서_Tick_3을_해도_피버가_아니다()
+    {
+        // 준비: 게이지 12의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, 12);
+
+        // 실행: 3초를 흘린다.
+        fever.Tick(3f);
+
+        // 확인: 피버가 아닌 채여야 한다.
+        Assert.That(fever.IsFever, Is.False);
+    }
+
+    [Test]
+    public void 피버가_아니고_게이지_0에서_Tick_3을_해도_남은_시간은_0이다()
+    {
+        // 준비: 게이지 0의 피버를 만든다.
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+
+        // 실행: 3초를 흘린다.
+        fever.Tick(3f);
+
+        // 확인: 남은 시간은 0 그대로여야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(0f));
+    }
+
+    // 30번 눌러 피버를 시작한 Fever를 만든다.
+    private static Fever CreateStartedFever()
+    {
+        Fever fever = new Fever(CreateSpec(RequiredClicks, Duration));
+        AddClicks(fever, RequiredClicks);
+        return fever;
+    }
+
     // 클릭을 count번 넣는다.
     private static void AddClicks(Fever fever, int count)
     {

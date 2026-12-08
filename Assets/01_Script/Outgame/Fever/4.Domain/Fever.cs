@@ -23,6 +23,9 @@ public class Fever : IReadOnlyFever
     // 피버 중이면 FeverDamageMultiplier, 아니면 1
     public double DamageMultiplier => IsFever ? FeverDamageMultiplier : 1d;
 
+    // 피버 중이면 남은 게임 시간(초), 아니면 0
+    public float RemainingTime { get; private set; }
+
     // 기획 값을 검사하고 게이지 0, 피버 아님으로 시작한다
     public Fever(FeverSpec spec)
     {
@@ -70,6 +73,34 @@ public class Fever : IReadOnlyFever
 
         // 필요 클릭 수에 닿았으면 피버를 시작한다
         IsFever = true;
+        RemainingTime = _spec.Duration;
+        return true;
+    }
+
+    // 피버 중일 때만 RemainingTime을 deltaTime만큼 줄인다
+    // 0 이하가 되면 피버를 끝내고 GaugeCount와 RemainingTime을 0으로 하고 true를 돌려준다 (넘친 시간은 버린다)
+    // 피버가 아니면 아무것도 바꾸지 않고 false
+    public bool Tick(float deltaTime)
+    {
+        // 피버가 아니면 아무것도 바꾸지 않는다
+        if (!IsFever)
+        {
+            return false;
+        }
+
+        // 남은 시간을 줄인다
+        RemainingTime -= deltaTime;
+
+        // 아직 남았으면 계속한다
+        if (RemainingTime > 0f)
+        {
+            return false;
+        }
+
+        // 시간이 다 됐으면 피버를 끝내고 게이지와 남은 시간을 비운다 (넘친 시간은 버린다)
+        IsFever = false;
+        GaugeCount = 0;
+        RemainingTime = 0f;
         return true;
     }
 }
