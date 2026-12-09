@@ -1,9 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-// 클릭을 하면 카피바라를 때리는 클리커
+// 클릭을 하면 카피바라를 때리는 클리커. 누른 자리를 UI가 가리고 있으면 때리지 않는다
 public class Clicker : MonoBehaviour
 {
+    // UI 레이캐스트 결과를 담아 두는 목록 (클릭마다 새로 만들지 않는다)
+    private readonly List<RaycastResult> _uiHits = new List<RaycastResult>();
+
     private void Update()
     {
         // 클릭을 처리한다
@@ -14,6 +19,12 @@ public class Clicker : MonoBehaviour
     {
         // 이번 프레임에 누름이 끝났는지 확인한다
         if (!TryGetReleasedScreenPosition(out Vector2 screenPosition))
+        {
+            return;
+        }
+
+        // 누른 자리를 팝업 같은 UI가 가리고 있으면 카피바라를 때리지 않는다
+        if (IsBlockedByUI(screenPosition))
         {
             return;
         }
@@ -41,6 +52,22 @@ public class Clicker : MonoBehaviour
         // 뗀 순간의 스크린 좌표를 돌려준다
         screenPosition = pointer.position.ReadValue();
         return true;
+    }
+
+    private bool IsBlockedByUI(Vector2 screenPosition)
+    {
+        // EventSystem이 없으면 막을 UI도 없다
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem == null)
+        {
+            return false;
+        }
+
+        // 뗀 자리에 레이캐스트를 받는 UI가 하나라도 있으면 가려진 것이다
+        PointerEventData pointerData = new PointerEventData(eventSystem) { position = screenPosition };
+        _uiHits.Clear();
+        eventSystem.RaycastAll(pointerData, _uiHits);
+        return _uiHits.Count > 0;
     }
 
     private bool TryFindCapybara(Vector2 worldPosition, out Capybara capybara)
