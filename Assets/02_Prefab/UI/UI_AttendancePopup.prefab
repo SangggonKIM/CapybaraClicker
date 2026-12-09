@@ -1503,7 +1503,7 @@ MonoBehaviour:
   _doneCover: {fileID: 3180888071232834133}
   _check: {fileID: 2515634476213366687}
   _highlight: {fileID: 8337093536027162986}
-  _readyBg: {fileID: 8528865487573451863}
+  _readyBg: {fileID: 3354528323810857198}
 --- !u!1 &2480922812994164041
 GameObject:
   m_ObjectHideFlags: 0
@@ -2846,14 +2846,14 @@ MonoBehaviour:
   m_text: "4\uC77C\uCC28\n+100 \uACE8\uB4DC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 674fde7ec136945cfafcebabf32c09b1, type: 2}
+  m_sharedMaterial: {fileID: -4916932164489078377, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.10980392, g: 0.0627451, b: 0.101960786, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3235,14 +3235,14 @@ MonoBehaviour:
   m_text: "2\uC77C\uCC28\n+100 \uACE8\uB4DC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 674fde7ec136945cfafcebabf32c09b1, type: 2}
+  m_sharedMaterial: {fileID: -4916932164489078377, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.10980392, g: 0.0627451, b: 0.101960786, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3447,14 +3447,14 @@ MonoBehaviour:
   m_text: "6\uC77C\uCC28\n+5 \uC82C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 674fde7ec136945cfafcebabf32c09b1, type: 2}
+  m_sharedMaterial: {fileID: -4916932164489078377, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.10980392, g: 0.0627451, b: 0.101960786, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3883,14 +3883,14 @@ MonoBehaviour:
   m_text: "3\uC77C\uCC28\n+5 \uC82C"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 674fde7ec136945cfafcebabf32c09b1, type: 2}
+  m_sharedMaterial: {fileID: -4916932164489078377, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.10980392, g: 0.0627451, b: 0.101960786, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -4061,14 +4061,14 @@ MonoBehaviour:
   m_text: "5\uC77C\uCC28\n+100 \uACE8\uB4DC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 674fde7ec136945cfafcebabf32c09b1, type: 2}
+  m_sharedMaterial: {fileID: -4916932164489078377, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.10980392, g: 0.0627451, b: 0.101960786, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -5176,14 +5176,14 @@ MonoBehaviour:
   m_text: "2\uC77C\uCC28\n+100 \uACE8\uB4DC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 674fde7ec136945cfafcebabf32c09b1, type: 2}
+  m_sharedMaterial: {fileID: -4916932164489078377, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.10980392, g: 0.0627451, b: 0.101960786, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7027,14 +7027,14 @@ MonoBehaviour:
   m_text: "1\uC77C\uCC28\n+100 \uACE8\uB4DC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
-  m_sharedMaterial: {fileID: 2100000, guid: 674fde7ec136945cfafcebabf32c09b1, type: 2}
+  m_sharedMaterial: {fileID: -4916932164489078377, guid: cf5a46b61da734602b1edf032e468ce9, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.10980392, g: 0.0627451, b: 0.101960786, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
