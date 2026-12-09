@@ -964,6 +964,7 @@ GameObject:
   - component: {fileID: 2269947889427693646}
   - component: {fileID: 8351620706272470444}
   - component: {fileID: 322680155308932373}
+  - component: {fileID: 1029430520683251191}
   m_Layer: 5
   m_Name: UI_RoulettePopup
   m_TagString: Untagged
@@ -1069,6 +1070,41 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1029430520683251191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3337212317733870268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f05878d2990f574aa5b7ecdf40527d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_RoulettePopup
+  _wheel: {fileID: 4595371317716614545}
+  _pin: {fileID: 6161436809626603687}
+  _amountTexts:
+  - {fileID: 1053783910527392310}
+  - {fileID: 4288483782962729706}
+  - {fileID: 4741689818282028276}
+  - {fileID: 7396764784637818384}
+  - {fileID: 3767991278757128442}
+  - {fileID: 6312288738771467220}
+  _icons:
+  - {fileID: 4912109653130723065}
+  - {fileID: 2654326051980196095}
+  - {fileID: 6666243000083965568}
+  - {fileID: 137931121817932456}
+  - {fileID: 8266161626492658230}
+  - {fileID: 2839405898460104389}
+  _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
+  _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
+  _spinButton: {fileID: 4915173708144816353}
+  _closeButton: {fileID: 4439931673894102738}
+  _remainingText: {fileID: 4992448499793496733}
+  _messageText: {fileID: 3839495900597076918}
+  _currencyView: {fileID: 0}
 --- !u!1 &3634577003896439134
 GameObject:
   m_ObjectHideFlags: 0
