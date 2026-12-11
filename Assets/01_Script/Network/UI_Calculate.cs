@@ -34,6 +34,8 @@ public class UI_Calculate : MonoBehaviour
 
     public void OnCalculateButtonClicked(CalculationType calculationType)
     {
+        if (_number1Input.text == "" || _number2Input.text == "") return;
+
         int number1 = int.Parse(_number1Input.text);
         int number2 = int.Parse(_number2Input.text);
 
