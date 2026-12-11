@@ -1,84 +1,72 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
-using TMPro;
 using UnityEngine.UI;
+using System.Threading.Tasks;
 
-public enum CalculationType
-{
-    add,
-    sub,
-    mul,
-    div,
-}
 
 public class UI_Calculate : MonoBehaviour
 {
+    public enum OperationType
+    {
+        Add,
+        Sub,
+        Mul,
+        Div
+    }
+
     [SerializeField] private string _url = "http://127.0.0.1:8000/calculate";
+
+
     [SerializeField] private TMP_InputField _number1Input;
     [SerializeField] private TMP_InputField _number2Input;
-    [SerializeField] private TextMeshProUGUI _resultText;
     [SerializeField] private Button _addButton;
     [SerializeField] private Button _subButton;
     [SerializeField] private Button _mulButton;
     [SerializeField] private Button _divButton;
+    [SerializeField] private TextMeshProUGUI _resultText;
 
 
     private void Start()
     {
-        _addButton.onClick.AddListener(() => OnCalculateButtonClicked(CalculationType.add));
-        _subButton.onClick.AddListener(() => OnCalculateButtonClicked(CalculationType.sub));
-        _mulButton.onClick.AddListener(() => OnCalculateButtonClicked(CalculationType.mul));
-        _divButton.onClick.AddListener(() => OnCalculateButtonClicked(CalculationType.div));
+        _addButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Add));
+        _subButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Sub));
+        _mulButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Mul));
+        _divButton.onClick.AddListener(() => OnOperationButtonClick(OperationType.Div));
     }
 
-    public void OnCalculateButtonClicked(CalculationType calculationType)
+    private async void OnOperationButtonClick(OperationType type)
     {
-        if (_number1Input.text == "" || _number2Input.text == "") return;
-
         int number1 = int.Parse(_number1Input.text);
         int number2 = int.Parse(_number2Input.text);
 
-        if (calculationType == CalculationType.div && number2 == 0)
-        {
-            _resultText.text = "error";
-            return;
-        }
+        // 1. 결과값을 네트워크로 받아오고
+        string result = await GetCalculate(number1, number2, type);
 
-        StartCoroutine(GetText(number1, number2, calculationType));
+        // 2. 그 결과값을 UI에 적용하고싶다.
+        _resultText.text = result;
     }
 
 
-    private IEnumerator GetText(int number1, int number2, CalculationType calculationType)
+    private async Task<string> GetCalculate(int number1, int number2, OperationType type)
     {
-        // HTTP(문자열 전송 약속) 웹 서버는
-        // 요청(Request)를 보내면
-        // 응답(Response)를 주는 약속을 가지고있다.
+        // 매개변수 파라미터
+        string finalUrl = $"{_url}/{type.ToString().ToLower()}?number1={number1}&number2={number2}";
 
-        string finalUrl = $"{_url}/{calculationType}?number1={number1}&number2={number2}";
-
-        // 1. 주소로 보낼 요청 객체를 만든다.
+        // 1.  주소로 보낼 요청 객체를 만든다.
         UnityWebRequest request = UnityWebRequest.Get(finalUrl);
 
         // 2. 요청을 보낸다. 응답을 비동기로 기다린다.
-        yield return request.SendWebRequest();
+        await request.SendWebRequest();
 
-        // 3. 요청이 실패한다면  이유를 확인한다.
+        // 3. 요청이 실패한다면 이유를 확인하다.
         if (request.result != UnityWebRequest.Result.Success)
         {
             Debug.LogError($"텍스트를 받지 못했습니다: {request.result}, {request.error}");
-            yield break;
+            return null;
         }
 
-        // HTTP 요청에 대한 응답 코드 확인
-        // 성공: 200번대
-        // 나의 실패: 400번대
-        // 너의 실패: 500번대
-        Debug.Log(request.responseCode);
-
-        // 응답의 데이터를 확인한다.
-        Debug.Log(request.downloadHandler.text);
-
-        _resultText.text = request.downloadHandler.text;
+        return request.downloadHandler.text;
     }
 }

@@ -480,7 +480,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 73, y: 339}
+  m_AnchoredPosition: {x: -51, y: 339}
   m_SizeDelta: {x: 358.02, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &83834313
@@ -539,7 +539,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -2652,11 +2652,11 @@ MonoBehaviour:
   _url: http://127.0.0.1:8000/calculate
   _number1Input: {fileID: 991124032}
   _number2Input: {fileID: 790494891}
-  _resultText: {fileID: 83834313}
   _addButton: {fileID: 1550279499}
   _subButton: {fileID: 1053843828}
   _mulButton: {fileID: 1695686006}
   _divButton: {fileID: 2176461}
+  _resultText: {fileID: 83834313}
 --- !u!4 &1826181749
 Transform:
   m_ObjectHideFlags: 0
