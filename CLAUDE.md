@@ -8,12 +8,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Unity 6000.3.22f1, URP 2D Renderer (`Assets/Settings/Renderer2D.asset`).
 - UI 기준 해상도는 1080×2400이다 (HUD·UI_Login 프리팹의 Canvas Scaler, Scale With Screen Size, Match 0.5).
-- 씬은 `Assets/00_Scene/GameScene.unity` 하나다.
+- 씬은 `Assets/00_Scene`에 두 개 있다.
+  - `GameScene.unity`: 게임 본편
+  - `APITest.unity`: Steam 플레이 시간 TOP 5처럼 외부 API를 시험하는 씬. 게임 본편과 따로 연다.
 - 빌드·테스트용 커맨드라인 명령은 정해진 것이 없다. 실행과 확인은 Unity Editor에서 한다.
 
 ## 범위
 
-- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 대미지 플로터·이펙트 오브젝트 풀링, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 룰렛, 게임 서버 저장
+- 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 대미지 플로터·이펙트 오브젝트 풀링, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 룰렛, 게임 서버 저장, Steam 플레이 시간 TOP 5(`APITest.unity`, FastAPI 서버를 거쳐 조회)
 - 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 통계 화면
 - 오브젝트 풀링은 자주 만들고 지우는 대미지 플로터와 이펙트에만 쓴다(`DamageFloaterPool`, `EffectPool`). 그 밖의 오브젝트로 넓히지 않는다.
 - 요청에 없는 기능은 추가하지 않는다. 요청받은 범위 밖의 파일도 고치지 않는다.
