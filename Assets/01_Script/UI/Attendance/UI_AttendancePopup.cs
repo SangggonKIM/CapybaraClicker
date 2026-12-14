@@ -48,6 +48,7 @@ public class UI_AttendancePopup : MonoBehaviour
         _closeButton.onClick.AddListener(Close);
         _claimButton.onClick.AddListener(OnClaimClicked);
         AttendanceManager.Instance.OnAttendanceChanged += Refresh;
+        AttendanceManager.Instance.OnRewardTableChanged += FillSlots;
 
         // 4단계: 받기 영역을 그리고 닫힌 상태로 시작한다.
         Refresh();
@@ -82,6 +83,7 @@ public class UI_AttendancePopup : MonoBehaviour
         if (AttendanceManager.Instance != null)
         {
             AttendanceManager.Instance.OnAttendanceChanged -= Refresh;
+            AttendanceManager.Instance.OnRewardTableChanged -= FillSlots;
         }
     }
 
