@@ -21,6 +21,9 @@ public class UI_SteamTop5 : MonoBehaviour
     [SerializeField] private RawImage _avatarImage;
     [SerializeField] private RawImage[] _gameImages = new RawImage[RowCount];
 
+    // 막대 차트의 채움 부분. 왼쪽에 붙어 있고, 오른쪽 앵커(anchorMax.x)로 길이를 정한다.
+    [SerializeField] private RectTransform[] _playtimeBarFills = new RectTransform[RowCount];
+
     private void Start()
     {
         // 1단계: 연결이 빠졌으면 바로 알린다
@@ -29,7 +32,8 @@ public class UI_SteamTop5 : MonoBehaviour
             throw new InvalidOperationException("씬에 SteamManager가 없습니다.");
         }
 
-        if (_gameNameTexts.Length != RowCount || _playtimeTexts.Length != RowCount || _gameImages.Length != RowCount)
+        if (_gameNameTexts.Length != RowCount || _playtimeTexts.Length != RowCount
+            || _gameImages.Length != RowCount || _playtimeBarFills.Length != RowCount)
         {
             throw new InvalidOperationException($"순위 줄은 {RowCount}개씩 연결해야 합니다.");
         }
@@ -90,13 +94,15 @@ public class UI_SteamTop5 : MonoBehaviour
         _nicknameText.text = $"{data.nickname}의 게임 플레이 기록";
         _totalGamesText.text = $"보유 게임 {data.total_games}개";
 
-        // 받은 순위만큼 채우고 나머지 줄은 비운다
+        // 받은 순위만큼 채우고 나머지 줄은 비운다. 막대는 가장 긴 시간을 꽉 찬 길이로 둔다.
+        float maxHours = SteamPlaytimeChart.GetMaxHours(data.top5_games);
         for (int i = 0; i < RowCount; i++)
         {
             bool hasGame = i < data.top5_games.Count;
             SteamGameDTO game = hasGame ? data.top5_games[i] : null;
             _gameNameTexts[i].text = hasGame ? $"{game.rank}위  {game.name}" : string.Empty;
             _playtimeTexts[i].text = hasGame ? $"{game.playtime_hours:0.0}시간" : string.Empty;
+            SetBar(_playtimeBarFills[i], hasGame ? SteamPlaytimeChart.GetRatio(game.playtime_hours, maxHours) : 0f);
         }
     }
 
@@ -120,7 +126,13 @@ public class UI_SteamTop5 : MonoBehaviour
             _gameNameTexts[i].text = string.Empty;
             _playtimeTexts[i].text = string.Empty;
             SetImage(_gameImages[i], null);
+            SetBar(_playtimeBarFills[i], 0f);
         }
+    }
+
+    private static void SetBar(RectTransform fill, float ratio)
+    {
+        fill.anchorMax = new Vector2(ratio, fill.anchorMax.y);
     }
 
     private static void SetImage(RawImage image, Texture2D texture)
