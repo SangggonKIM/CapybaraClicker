@@ -19,6 +19,9 @@ public class UI_SteamTop5 : MonoBehaviour
     [SerializeField] private TMP_Text[] _gameNameTexts = new TMP_Text[RowCount];
     [SerializeField] private TMP_Text[] _playtimeTexts = new TMP_Text[RowCount];
     [SerializeField] private RawImage _avatarImage;
+
+    // 아바타 뒤의 테두리. 아바타가 도착했을 때만 켠다.
+    [SerializeField] private GameObject _avatarFrame;
     [SerializeField] private RawImage[] _gameImages = new RawImage[RowCount];
 
     // 막대 차트의 채움 부분. 왼쪽에 붙어 있고, 오른쪽 앵커(anchorMax.x)로 길이를 정한다.
@@ -109,18 +112,24 @@ public class UI_SteamTop5 : MonoBehaviour
     // 매니저가 받아 둔 이미지를 붙인다. 아직 없으면 칸을 숨긴다.
     private void DrawImages(SteamManager manager)
     {
-        SetImage(_avatarImage, manager.AvatarTexture);
+        SetAvatar(manager.AvatarTexture);
         for (int i = 0; i < RowCount; i++)
         {
             SetImage(_gameImages[i], manager.GetGameTexture(i));
         }
     }
 
+    private void SetAvatar(Texture2D texture)
+    {
+        SetImage(_avatarImage, texture);
+        _avatarFrame.SetActive(texture != null);
+    }
+
     private void ClearProfile()
     {
         _nicknameText.text = string.Empty;
         _totalGamesText.text = string.Empty;
-        SetImage(_avatarImage, null);
+        SetAvatar(null);
         for (int i = 0; i < RowCount; i++)
         {
             _gameNameTexts[i].text = string.Empty;

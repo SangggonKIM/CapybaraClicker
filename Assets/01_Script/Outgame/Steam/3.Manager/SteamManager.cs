@@ -1,15 +1,18 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
 // Steam TOP 5 조회 상태(불러오는 중인지, 마지막 결과, 아바타·게임 이미지)를 들고, 바뀌면 OnTop5Changed로 알리는 매니저
 public class SteamManager : SingletonBehaviour<SteamManager>
 {
-    private const int MaxGameCount = 5;
+    public const int MaxGameCount = 5;
+    public const int MaxRecentCount = 3;
 
     [SerializeField] private string _serverUrl = "http://127.0.0.1:8000";
 
     private readonly Texture2D[] _gameTextures = new Texture2D[MaxGameCount];
+    private readonly Texture2D[] _recentTextures = new Texture2D[MaxRecentCount];
     private ISteamRepository _repository;
 
     // 요청마다 1씩 늘린다. 늦게 도착한 이전 요청의 이미지를 버리는 데 쓴다.
@@ -46,6 +49,12 @@ public class SteamManager : SingletonBehaviour<SteamManager>
     public Texture2D GetGameTexture(int index)
     {
         return index >= 0 && index < MaxGameCount ? _gameTextures[index] : null;
+    }
+
+    // 최근 2주 게임(0부터)의 이미지. 아직 받지 못했거나 실패하면 null이다.
+    public Texture2D GetRecentGameTexture(int index)
+    {
+        return index >= 0 && index < MaxRecentCount ? _recentTextures[index] : null;
     }
 
     // Steam ID로 TOP 5를 요청한다. 이미 불러오는 중이면 무시한다.
@@ -92,25 +101,23 @@ public class SteamManager : SingletonBehaviour<SteamManager>
         }
     }
 
-    // 아바타와 게임 이미지를 동시에 받아 두고 알린다
+    // 아바타, TOP 5 게임, 최근 게임 이미지를 동시에 받아 두고 알린다
     private async void LoadImagesAsync(int version, SteamTop5DTO data)
     {
         Texture2D avatar = null;
         Texture2D[] games = Array.Empty<Texture2D>();
+        Texture2D[] recents = Array.Empty<Texture2D>();
         try
         {
-            // 1단계: 아바타와 게임 이미지 요청을 한꺼번에 보낸다
+            // 1단계: 세 종류의 이미지 요청을 한꺼번에 보낸다
             Task<Texture2D> avatarTask = _repository.GetImageAsync(data.avatar);
-            int count = Mathf.Min(data.top5_games.Count, MaxGameCount);
-            Task<Texture2D>[] gameTasks = new Task<Texture2D>[count];
-            for (int i = 0; i < count; i++)
-            {
-                gameTasks[i] = _repository.GetImageAsync(SteamImageUrl.GetHeaderUrl(data.top5_games[i].app_id));
-            }
+            Task<Texture2D[]> gamesTask = LoadHeadersAsync(data.top5_games?.ConvertAll(game => game.app_id), MaxGameCount);
+            Task<Texture2D[]> recentsTask = LoadHeadersAsync(data.recent_games?.ConvertAll(game => game.app_id), MaxRecentCount);
 
             // 2단계: 모두 도착할 때까지 기다린다
             avatar = await avatarTask;
-            games = await Task.WhenAll(gameTasks);
+            games = await gamesTask;
+            recents = await recentsTask;
         }
         catch (Exception exception)
         {
@@ -121,22 +128,29 @@ public class SteamManager : SingletonBehaviour<SteamManager>
         if (this == null || version != _requestVersion)
         {
             DestroyTexture(avatar);
-            foreach (Texture2D texture in games)
-            {
-                DestroyTexture(texture);
-            }
-
+            DestroyTextures(games);
+            DestroyTextures(recents);
             return;
         }
 
         // 4단계: 이미지를 저장하고 알린다
         AvatarTexture = avatar;
-        for (int i = 0; i < games.Length; i++)
+        Array.Copy(games, _gameTextures, games.Length);
+        Array.Copy(recents, _recentTextures, recents.Length);
+        OnTop5Changed?.Invoke();
+    }
+
+    // app_id들의 머리 이미지를 최대 maxCount개까지 동시에 받는다. 실패한 칸은 null이다.
+    private Task<Texture2D[]> LoadHeadersAsync(List<int> appIds, int maxCount)
+    {
+        int count = appIds == null ? 0 : Mathf.Min(appIds.Count, maxCount);
+        Task<Texture2D>[] tasks = new Task<Texture2D>[count];
+        for (int i = 0; i < count; i++)
         {
-            _gameTextures[i] = games[i];
+            tasks[i] = _repository.GetImageAsync(SteamImageUrl.GetHeaderUrl(appIds[i]));
         }
 
-        OnTop5Changed?.Invoke();
+        return Task.WhenAll(tasks);
     }
 
     // 들고 있는 텍스처를 모두 지운다
@@ -144,10 +158,17 @@ public class SteamManager : SingletonBehaviour<SteamManager>
     {
         DestroyTexture(AvatarTexture);
         AvatarTexture = null;
-        for (int i = 0; i < MaxGameCount; i++)
+        DestroyTextures(_gameTextures);
+        Array.Clear(_gameTextures, 0, _gameTextures.Length);
+        DestroyTextures(_recentTextures);
+        Array.Clear(_recentTextures, 0, _recentTextures.Length);
+    }
+
+    private static void DestroyTextures(Texture2D[] textures)
+    {
+        foreach (Texture2D texture in textures)
         {
-            DestroyTexture(_gameTextures[i]);
-            _gameTextures[i] = null;
+            DestroyTexture(texture);
         }
     }
 
