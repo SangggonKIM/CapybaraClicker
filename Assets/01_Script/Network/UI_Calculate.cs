@@ -4,7 +4,14 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
 
+// Calculate/Add가 반환해주는 JSON <-> Class 직렬화 객체
+[System.Serializable]
+public class CalculateResult
+{
+    public float result;
+}
 
 public class UI_Calculate : MonoBehaviour
 {
@@ -46,7 +53,9 @@ public class UI_Calculate : MonoBehaviour
         string result = await GetCalculateAsync(number1, number2, type);
 
         // 2. 그 결과값을 UI에 적용하고싶다.
-        _resultText.text = result;
+        // result = "{result = 68}"
+        CalculateResult calculateResult = JsonUtility.FromJson<CalculateResult>(result);
+        _resultText.text = calculateResult.result.ToString();
     }
 
 
