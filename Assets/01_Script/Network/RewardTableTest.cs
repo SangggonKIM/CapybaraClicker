@@ -1,20 +1,5 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
-
-[System.Serializable]
-public class AttendanceRewardDTO
-{
-    public int day;
-    public string type;
-    public int amount;
-}
-
-[System.Serializable]
-public class AttendanceRewardTableDTO
-{
-    public List<AttendanceRewardDTO> rewards;
-}
 
 public class RewardTableTest : MonoBehaviour
 {
@@ -27,7 +12,7 @@ public class RewardTableTest : MonoBehaviour
         Debug.Log(jsonText);
 
         AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>(jsonText);
-        foreach (AttendanceRewardDTO reward in table.rewards)
+        foreach (AttendanceRewardDTO reward in table.data)
         {
             Debug.Log("-----------------------");
             Debug.Log($"{reward.type}: {reward.amount}");
