@@ -110,6 +110,21 @@ public class HttpSteamRepositoryTests
     }
 
     [TestCase("")]
+    [TestCase("   ")]
+    [TestCase(null)]
+    public void 이미지_주소가_비면_요청하지_않고_null이다(string url)
+    {
+        // 준비: 닿을 수 없는 주소로 저장소를 만든다.
+        HttpSteamRepository repository = new HttpSteamRepository("http://127.0.0.1:1");
+
+        // 실행: 빈 주소로 요청한다. 요청 전에 끝나므로 바로 완료된다.
+        UnityEngine.Texture2D texture = repository.GetImageAsync(url).Result;
+
+        // 확인: null이어야 한다.
+        Assert.That(texture, Is.Null);
+    }
+
+    [TestCase("")]
     [TestCase("  ")]
     [TestCase(null)]
     public void 서버_주소가_비면_만들_수_없다(string baseUrl)

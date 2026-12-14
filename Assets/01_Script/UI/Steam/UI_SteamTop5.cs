@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Steam ID 입력을 SteamManager에 넘기고, 조회 결과(닉네임, 보유 게임 수, TOP 5, 오류 문구)를 그리는 화면
+// Steam ID 입력을 SteamManager에 넘기고, 조회 결과(아바타, 닉네임, 보유 게임 수, TOP 5와 게임 이미지, 오류 문구)를 그리는 화면
 public class UI_SteamTop5 : MonoBehaviour
 {
     private const int RowCount = 5;
@@ -18,6 +18,8 @@ public class UI_SteamTop5 : MonoBehaviour
     [SerializeField] private TMP_Text _messageText;
     [SerializeField] private TMP_Text[] _gameNameTexts = new TMP_Text[RowCount];
     [SerializeField] private TMP_Text[] _playtimeTexts = new TMP_Text[RowCount];
+    [SerializeField] private RawImage _avatarImage;
+    [SerializeField] private RawImage[] _gameImages = new RawImage[RowCount];
 
     private void Start()
     {
@@ -27,7 +29,7 @@ public class UI_SteamTop5 : MonoBehaviour
             throw new InvalidOperationException("씬에 SteamManager가 없습니다.");
         }
 
-        if (_gameNameTexts.Length != RowCount || _playtimeTexts.Length != RowCount)
+        if (_gameNameTexts.Length != RowCount || _playtimeTexts.Length != RowCount || _gameImages.Length != RowCount)
         {
             throw new InvalidOperationException($"순위 줄은 {RowCount}개씩 연결해야 합니다.");
         }
@@ -60,10 +62,11 @@ public class UI_SteamTop5 : MonoBehaviour
         SteamManager manager = SteamManager.Instance;
         SteamTop5Result result = manager.LastResult;
 
-        // 1단계: 불러오는 중이면 버튼을 막는다
+        // 1단계: 불러오는 중이면 버튼을 막고 표를 비운다 (매니저가 이전 이미지를 이미 지웠다)
         _searchButton.interactable = !manager.IsLoading;
         if (manager.IsLoading)
         {
+            ClearProfile();
             _messageText.text = LoadingText;
             return;
         }
@@ -76,8 +79,9 @@ public class UI_SteamTop5 : MonoBehaviour
             return;
         }
 
-        // 3단계: 성공이면 프로필과 TOP 5를 그린다
+        // 3단계: 성공이면 프로필과 TOP 5를 그리고, 도착한 이미지를 붙인다
         DrawProfile(result.Data);
+        DrawImages(manager);
         _messageText.text = result.Data.top5_games.Count == 0 ? NoPlayedGames : string.Empty;
     }
 
@@ -96,14 +100,32 @@ public class UI_SteamTop5 : MonoBehaviour
         }
     }
 
+    // 매니저가 받아 둔 이미지를 붙인다. 아직 없으면 칸을 숨긴다.
+    private void DrawImages(SteamManager manager)
+    {
+        SetImage(_avatarImage, manager.AvatarTexture);
+        for (int i = 0; i < RowCount; i++)
+        {
+            SetImage(_gameImages[i], manager.GetGameTexture(i));
+        }
+    }
+
     private void ClearProfile()
     {
         _nicknameText.text = string.Empty;
         _totalGamesText.text = string.Empty;
+        SetImage(_avatarImage, null);
         for (int i = 0; i < RowCount; i++)
         {
             _gameNameTexts[i].text = string.Empty;
             _playtimeTexts[i].text = string.Empty;
+            SetImage(_gameImages[i], null);
         }
+    }
+
+    private static void SetImage(RawImage image, Texture2D texture)
+    {
+        image.texture = texture;
+        image.enabled = texture != null;
     }
 }

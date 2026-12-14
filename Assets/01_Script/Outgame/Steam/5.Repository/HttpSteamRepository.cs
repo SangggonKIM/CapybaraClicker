@@ -41,6 +41,28 @@ public class HttpSteamRepository : ISteamRepository
         return ParseResponse(reachedServer, request.responseCode, request.downloadHandler?.text);
     }
 
+    public async Task<Texture2D> GetImageAsync(string url)
+    {
+        // 1단계: 주소가 비었으면 요청하지 않는다
+        if (string.IsNullOrWhiteSpace(url))
+        {
+            return null;
+        }
+
+        // 2단계: 이미지를 요청한다
+        using UnityWebRequest request = UnityWebRequestTexture.GetTexture(url);
+        request.timeout = TimeoutSeconds;
+        await request.SendWebRequest();
+
+        // 3단계: 실패(연결 실패, 404 등)면 null, 성공이면 텍스처를 돌려준다
+        if (request.result != UnityWebRequest.Result.Success)
+        {
+            return null;
+        }
+
+        return DownloadHandlerTexture.GetContent(request);
+    }
+
     // 응답을 결과로 바꾼다. 네트워크 없이 테스트할 수 있게 따로 둔다.
     public static SteamTop5Result ParseResponse(bool reachedServer, long statusCode, string body)
     {
