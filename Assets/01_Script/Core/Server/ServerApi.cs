@@ -1,5 +1,6 @@
 ﻿// 게임 API 서버에 요청을 보내고 응답(ServerResponse)을 반환하는 정적 클래스
 
+using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -39,9 +40,14 @@ public class ServerApi
         string finalUrl = BaseUrl + path;
 
         // 2. POST 요청을 만든다.
-        using (UnityWebRequest request = UnityWebRequest.PostWwwForm(finalUrl, json))
+        using (UnityWebRequest request = new UnityWebRequest(finalUrl, UnityWebRequest.kHttpVerbPOST))
         {
-            // 3. 요청을 보낸다. (비동기 함수이기 때문에 기다려야 한다.)
+            // 3. JSON 문자열을 바이트로 바꿔 본문에 담고, 응답을 받을 핸들러와 JSON 헤더를 설정한다.
+            request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
+            request.downloadHandler = new DownloadHandlerBuffer();
+            request.SetRequestHeader("Content-Type", "application/json");
+
+            // 4. 요청을 보낸다. (비동기 함수이기 때문에 기다려야 한다.)
             await request.SendWebRequest().ToUniTask();
 
             if (request.result != UnityWebRequest.Result.Success)
