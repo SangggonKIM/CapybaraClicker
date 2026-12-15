@@ -2,7 +2,6 @@
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-// 게임 API 서버에 가입과 로그인을 요청하고, 서버가 돌려준 상태 코드로 결과를 판정하는 일반 클래스.
 public class ServerAuthService : IAuthService
 {
     private const string RegisterPath = "/auth/register";
@@ -54,7 +53,7 @@ public class ServerAuthService : IAuthService
             return AuthResult.Fail(AuthFailReason.WrongPassword);
         }
 
-        throw new InvalidOperationException($"가입 요청이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
+        throw new InvalidOperationException($"로그인이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
     }
 
     public void LogOut()
