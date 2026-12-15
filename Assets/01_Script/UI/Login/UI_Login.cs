@@ -79,10 +79,10 @@ public class UI_Login : MonoBehaviour
         _loginButton.interactable = true;
     }
 
-    private void OnLoginButtonClicked()
+    private async void OnLoginButtonClicked()
     {
         // 두 칸의 글자를 유스케이스에 넘겨 로그인(없으면 가입)한다
-        AuthResult result = _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
+        AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
 
         // 실패하면 이유를 안내 글에 보여 주고 끝낸다
         if (!result.IsSuccess)
