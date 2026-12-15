@@ -31,7 +31,11 @@ public class ServerApi
             }
             catch (Exception e)
             {
-                Debug.LogError($"서버 요청에 실패 했습니다.: {path}, {request.error}");
+                // 응답 코드가 0이면 서버에 닿지 못한 연결 실패이므로 기록한다. 404 같은 응답 코드의 판정은 호출한 쪽이 맡는다.
+                if (request.responseCode == 0)
+                {
+                    Debug.LogError($"서버에 연결하지 못했습니다.: {path}, {e.Message}");
+                }
             }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
@@ -58,7 +62,11 @@ public class ServerApi
             }
             catch (Exception e)
             {
-                Debug.LogError($"서버 요청에 실패 했습니다.: {path}, {request.error}");
+                // 응답 코드가 0이면 서버에 닿지 못한 연결 실패이므로 기록한다. 404 같은 응답 코드의 판정은 호출한 쪽이 맡는다.
+                if (request.responseCode == 0)
+                {
+                    Debug.LogError($"서버에 연결하지 못했습니다.: {path}, {e.Message}");
+                }
             }
 
             return new ServerResponse(request.responseCode, request.downloadHandler.text);
