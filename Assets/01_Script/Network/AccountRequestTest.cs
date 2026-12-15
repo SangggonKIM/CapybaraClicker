@@ -1,7 +1,35 @@
-﻿namespace _01_Script.Network
+﻿using UnityEngine;
+
+
+public class AccountRequest
 {
-    public class AccountRequestTest
+    public string email;
+    public string password;
+
+    public AccountRequest(string email, string password)
     {
-        
+        this.email = email;
+        this.password = password;
+    }
+}
+
+public class AccountRequestTest : MonoBehaviour
+{
+    private async void Start()
+    {
+        AccountRequest requestData = new AccountRequest("ddd@dddom.com", "qwer1234!");
+        string data = JsonUtility.ToJson(requestData);
+        ServerResponse response = await ServerApi.PostAsync("/auth/register", data);
+
+        if (response.IsSuccess)
+        {
+            Debug.Log(response.Body);
+        }
+        else
+        {
+            {
+                Debug.Log($"{response.StatusCode}: {response.Body}");
+            }
+        }
     }
 }
