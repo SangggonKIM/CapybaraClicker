@@ -14,6 +14,12 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
     public bool IsLoaded => _isLoaded;
 
+    // 재화가 캐시에 기록되면 그 종류를 알린다
+    public event Action<CurrencyType> OnCurrencyRecorded;
+
+    // 업그레이드 레벨이 캐시에 기록되면 알린다
+    public event Action OnUpgradeRecorded;
+
     // 서버 로드/저장
     public async UniTask<PlayerDataLoadResult> LoadAsync()
     {
@@ -71,25 +77,30 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         return PlayerDataLoadResult.Success(response.StatusCode, data);
     }
 
-    public async UniTask SaveAsync()
+    // 캐시 전체를 서버에 저장하고, 서버에 저장했는지 돌려준다.
+    // 데이터는 첫 대기 전에 직렬화하므로, 호출한 순간의 캐시가 그대로 보내진다.
+    public async UniTask<bool> SaveAsync()
     {
-        // 불러오기 전에는 빈 데이터로 서버를 덮어쓰지 않도록 저장하지 않는다
+        // 1단계: 불러오기 전에는 빈 데이터로 서버를 덮어쓰지 않도록 저장하지 않는다
         if (!_isLoaded)
         {
             Debug.LogWarning("플레이어 데이터를 불러오기 전이라 서버에 저장하지 않습니다.");
-            return;
+            return false;
         }
 
+        // 2단계: 지금 캐시를 직렬화해 서버에 보낸다
         string json = JsonConvert.SerializeObject(_data);
         ServerResponse response = await ServerApi.PostAsync("/player", json);
+
+        // 3단계: 결과를 남기고 돌려준다
         if (response.IsSuccess)
         {
             Debug.Log("서버 저장 완료!");
+            return true;
         }
-        else
-        {
-            Debug.Log("서버 저장 실패!");
-        }
+
+        Debug.LogWarning($"서버 저장 실패(응답 코드 {response.StatusCode}). 다음 자동 저장 때 다시 시도합니다.");
+        return false;
     }
 
     // 재화 저장/불러오기
@@ -100,13 +111,14 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         return new Currency(type, _data.currencies.GetValueOrDefault(type));
     }
 
+    // 재화를 캐시에 기록하고 어떤 재화가 바뀌었는지 알린다. 서버로 보내는 시점은 PlayerDataManager가 정한다.
     public void Save(Currency currency)
     {
-        Debug.Log("저장");
-
+        // 1단계: 캐시에 기록한다
         _data.currencies[currency.Type] = currency.Amount;
 
-        SaveAsync().Forget();
+        // 2단계: 바뀐 재화 종류를 알린다
+        OnCurrencyRecorded?.Invoke(currency.Type);
     }
 
     public int LoadLevel(UpgradeType type)
@@ -114,12 +126,13 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
         return (int)_data.upgrades.GetValueOrDefault(type);
     }
 
+    // 업그레이드 레벨을 캐시에 기록하고 바뀌었다고 알린다. 서버로 보내는 시점은 PlayerDataManager가 정한다.
     public void SaveLevel(UpgradeType type, int level)
     {
-        Debug.Log("저장");
-
+        // 1단계: 캐시에 기록한다
         _data.upgrades[type] = level;
 
-        SaveAsync().Forget();
+        // 2단계: 업그레이드가 바뀌었다고 알린다
+        OnUpgradeRecorded?.Invoke();
     }
 }

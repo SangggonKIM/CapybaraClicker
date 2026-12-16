@@ -3,9 +3,18 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
+// 플레이어 데이터를 서버에서 불러오고, 바뀐 데이터를 언제 서버에 저장할지 정하는 매니저.
+// 젬 같은 하드 커런시는 바로 저장하고, 그 밖의 변경은 자동 저장 규칙(마지막 변경 3초 후, 최대 10초)에 따라 모아서 저장한다.
 public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 {
     private PlayerDataRepository _repository;
+    private readonly AutoSavePolicy _autoSavePolicy = new AutoSavePolicy();
+
+    // 서버 저장 요청을 보내고 응답을 기다리는 중인지
+    private bool _isSaving;
+
+    // 보내는 중에 또 저장 요청이 왔는지(끝난 뒤 한 번 더 보낸다)
+    private bool _hasPendingSave;
 
     public ICurrencyRepository CurrencyRepository => _repository;
     public IUpgradeRepository UpgradeRepository => _repository;
@@ -21,7 +30,125 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
         base.Awake();
         _repository = new PlayerDataRepository();
 
+        // 저장소에 기록된 변경을 받아 저장 시점을 정한다
+        _repository.OnCurrencyRecorded += HandleCurrencyRecorded;
+        _repository.OnUpgradeRecorded += HandleUpgradeRecorded;
+
         DontDestroyOnLoad(gameObject);
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+
+        // 저장소 알림 구독을 해제한다
+        _repository.OnCurrencyRecorded -= HandleCurrencyRecorded;
+        _repository.OnUpgradeRecorded -= HandleUpgradeRecorded;
+    }
+
+    private void Update()
+    {
+        // 자동 저장 규칙이 지금 저장하라고 할 때만 저장한다
+        if (_autoSavePolicy.ShouldSave(Time.unscaledTime))
+        {
+            SaveNow();
+        }
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        // 모바일에서 앱이 내려가면(홈 버튼, 앱 전환) 다시 돌아온다는 보장이 없으므로 남은 변경을 바로 저장한다
+        if (pauseStatus)
+        {
+            SaveIfDirty();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        // 종료할 때 남은 변경을 저장한다. 프로세스가 먼저 끝나면 응답을 못 받을 수 있어 모바일에서는 위의 Pause가 주된 기회다
+        SaveIfDirty();
+    }
+
+    private void SaveIfDirty()
+    {
+        // 저장되지 않은 변경이 있을 때만 자동 저장 시간을 기다리지 않고 바로 저장한다
+        if (_autoSavePolicy.IsDirty)
+        {
+            SaveNow();
+        }
+    }
+
+    private void HandleCurrencyRecorded(CurrencyType type)
+    {
+        // 1단계: 불러오기 전의 변경은 서버에 저장하지 않으므로 기록하지 않는다
+        if (!IsLoaded)
+        {
+            return;
+        }
+
+        // 2단계: 하드 커런시는 기다리지 않고 바로 저장한다
+        if (type.IsHardCurrency())
+        {
+            SaveNow();
+            return;
+        }
+
+        // 3단계: 그 밖의 재화는 변경 시각만 기록해 자동 저장에 맡긴다
+        _autoSavePolicy.NotifyChanged(Time.unscaledTime);
+    }
+
+    private void HandleUpgradeRecorded()
+    {
+        // 불러오기 전이 아니면 변경 시각만 기록해 자동 저장에 맡긴다
+        if (IsLoaded)
+        {
+            _autoSavePolicy.NotifyChanged(Time.unscaledTime);
+        }
+    }
+
+    private void SaveNow()
+    {
+        // 1단계: 이미 보내는 중이면 겹쳐 보내지 않고, 끝난 뒤 한 번 더 보내도록 표시만 한다
+        if (_isSaving)
+        {
+            _hasPendingSave = true;
+            return;
+        }
+
+        // 2단계: 보내는 중이 아니면 저장을 시작한다
+        SaveSequentiallyAsync().Forget();
+    }
+
+    // 저장 요청을 한 번에 하나씩만 보낸다. 보내는 동안 또 저장 요청이 오면 끝난 뒤 최신 데이터로 한 번 더 보낸다.
+    private async UniTaskVoid SaveSequentiallyAsync()
+    {
+        _isSaving = true;
+        try
+        {
+            do
+            {
+                // 1단계: 이번에 보낼 내용에 지금까지의 변경이 모두 들어가므로, 대기 중인 요청과 더티 표시를 비운다
+                _hasPendingSave = false;
+                _autoSavePolicy.MarkSaved();
+
+                // 2단계: 서버에 보내고 응답을 기다린다. SaveAsync는 첫 대기 전에 데이터를 직렬화하므로 표시한 시점과 보낸 내용이 같다
+                bool isSaved = await _repository.SaveAsync();
+
+                // 3단계: 저장에 실패하면 보낸 내용이 아직 서버에 없으므로 다시 더티로 표시해 자동 저장 규칙대로 다시 시도한다.
+                // 젬 같은 하드 커런시도 바로 재시도하지 않고 같은 규칙(3초 뒤)을 따른다
+                if (!isSaved && IsLoaded)
+                {
+                    _autoSavePolicy.NotifyChanged(Time.unscaledTime);
+                }
+            }
+            while (_hasPendingSave);
+        }
+        finally
+        {
+            // 3단계: 예외가 나더라도 다음 저장이 막히지 않게 보내는 중 표시를 푼다
+            _isSaving = false;
+        }
     }
 
     // 서버에서 플레이어 데이터를 불러오고, 다시 보낼 만한 실패면 재시도 규칙대로 기다렸다 다시 시도한다.
