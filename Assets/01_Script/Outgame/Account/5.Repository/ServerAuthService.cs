@@ -26,7 +26,7 @@ public class ServerAuthService : IAuthService
             return AuthResult.Fail(AuthFailReason.EmailAlreadyExists);
         }
 
-        throw new InvalidOperationException($"가입 요청이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
+        throw new ServerRequestException(response.StatusCode, $"가입 요청이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
     }
 
     public async UniTask<AuthResult> LogIn(Account account)
@@ -53,7 +53,7 @@ public class ServerAuthService : IAuthService
             return AuthResult.Fail(AuthFailReason.WrongPassword);
         }
 
-        throw new InvalidOperationException($"로그인이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
+        throw new ServerRequestException(response.StatusCode, $"로그인이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
     }
 
     public void LogOut()

@@ -71,6 +71,12 @@ public class UI_Login : MonoBehaviour
         }
     }
 
+    private void OnLogInRetrying(int retryNumber)
+    {
+        // 서버에 다시 연결하는 중이며 몇 번째 재시도인지 안내 글에 보여 준다
+        _messageText.text = $"서버에 다시 연결하는 중... ({retryNumber}/{ServerRetryPolicy.MaxRetryCount})";
+    }
+
     private void OnLoadRetrying(int retryNumber)
     {
         // 몇 번째 재시도인지 안내 글에 보여 준다
@@ -118,17 +124,30 @@ public class UI_Login : MonoBehaviour
         SetInputLocked(true);
         _messageText.text = "로그인 중...";
 
-        // 두 칸의 글자를 유스케이스에 넘겨 로그인(없으면 가입)한다
+        // 두 칸의 글자를 유스케이스에 넘겨 로그인(없으면 가입)한다. 서버에 닿지 못하면 유스케이스가 재시도 규칙대로 다시 시도한다
         AuthResult result;
         try
         {
-            result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
+            result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text, OnLogInRetrying, this.GetCancellationTokenOnDestroy());
+        }
+        catch (OperationCanceledException)
+        {
+            // 화면이 사라져 재시도를 멈춘 것이므로 아무것도 하지 않는다
+            return;
+        }
+        catch (ServerRequestException e) when (ServerRetryPolicy.IsRetryable(e.StatusCode))
+        {
+            // 재시도까지 모두 실패했으면 입력을 막아 둔 채 재시작·종료 팝업을 띄운다
+            Debug.LogError($"로그인 요청 최종 실패: {e.Message}");
+            _messageText.text = "서버에 연결하지 못했습니다.";
+            _failPopup.SetActive(true);
+            return;
         }
         catch (Exception e)
         {
-            // 서버에 닿지 못했거나 예상하지 못한 응답이면 안내하고 입력을 다시 연다
+            // 다시 보내도 결과가 같은 예상하지 못한 응답이면 안내하고 입력을 다시 연다
             Debug.LogError($"로그인 요청 실패: {e.Message}");
-            _messageText.text = "서버에 연결하지 못했습니다.";
+            _messageText.text = "로그인에 실패했습니다.";
             SetInputLocked(false);
             return;
         }
