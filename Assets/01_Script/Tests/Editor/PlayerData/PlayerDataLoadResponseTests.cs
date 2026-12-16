@@ -1,4 +1,7 @@
+using System.Text.RegularExpressions;
 using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 // 서버의 플레이어 데이터 응답을 불러오기 결과(성공·실패와 응답 코드)로 바꾸는 규칙을 확인하는 테스트.
 public class PlayerDataLoadResponseTests
@@ -53,7 +56,21 @@ public class PlayerDataLoadResponseTests
         Assert.That(result.Data, Is.Null);
     }
 
-    [TestCase("{깨진 json")]
+    [Test]
+    public void 성공_코드여도_깨진_JSON이면_에러를_남기고_실패한다()
+    {
+        // 준비: 200이지만 본문이 깨진 JSON인 응답을 만들고, 읽기 실패 에러 로그가 남을 것을 알린다.
+        ServerResponse response = new ServerResponse(200, "{깨진 json");
+        LogAssert.Expect(LogType.Error, new Regex("플레이어 데이터를 읽을 수 없습니다"));
+
+        // 실행: 응답을 결과로 바꾼다.
+        PlayerDataLoadResult result = PlayerDataRepository.ParseLoadResponse(response);
+
+        // 확인: 실패여야 한다.
+        Assert.That(result.IsSuccess, Is.False);
+        Assert.That(result.Data, Is.Null);
+    }
+
     [TestCase("")]
     [TestCase("null")]
     public void 성공_코드여도_본문을_읽을_수_없으면_실패한다(string body)
