@@ -160,8 +160,7 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
                 {
                     _autoSavePolicy.NotifyChanged(Time.unscaledTime);
                 }
-            }
-            while (_hasPendingSave);
+            } while (_hasPendingSave);
         }
         finally
         {
