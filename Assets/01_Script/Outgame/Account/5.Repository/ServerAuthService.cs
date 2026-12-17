@@ -15,10 +15,11 @@ public class ServerAuthService : IAuthService
         }
 
         ServerResponse response = await PostAccount(RegisterPath, account);
+        LoginResponse login = JsonUtility.FromJson<LoginResponse>(response.Body);
 
         if (response.IsSuccess)
         {
-            return AuthResult.Success();
+            return new AuthResult(true, null, login.email, login.access_token);
         }
 
         if (response.StatusCode == 400)
@@ -26,7 +27,8 @@ public class ServerAuthService : IAuthService
             return AuthResult.Fail(AuthFailReason.EmailAlreadyExists);
         }
 
-        throw new ServerRequestException(response.StatusCode, $"가입 요청이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
+        throw new ServerRequestException(response.StatusCode,
+            $"가입 요청이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
     }
 
     public async UniTask<AuthResult> LogIn(Account account)
@@ -37,10 +39,11 @@ public class ServerAuthService : IAuthService
         }
 
         ServerResponse response = await PostAccount(LogInPath, account);
+        LoginResponse login = JsonUtility.FromJson<LoginResponse>(response.Body);
 
         if (response.IsSuccess)
         {
-            return AuthResult.Success();
+            return new AuthResult(true, null, login.email, login.access_token);
         }
 
         if (response.StatusCode == 404)
@@ -53,7 +56,8 @@ public class ServerAuthService : IAuthService
             return AuthResult.Fail(AuthFailReason.WrongPassword);
         }
 
-        throw new ServerRequestException(response.StatusCode, $"로그인이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
+        throw new ServerRequestException(response.StatusCode,
+            $"로그인이 예상하지 못한 응답을 받았습니다: {response.StatusCode}, {response.Body}");
     }
 
     public void LogOut()

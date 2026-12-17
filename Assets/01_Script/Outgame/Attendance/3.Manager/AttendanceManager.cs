@@ -64,7 +64,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 4단계: 로그인한 이메일이 없으면 경고를 남기고 로그인 씬으로 돌아간다
         string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
-        if (string.IsNullOrEmpty(email))
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsLoggedIn)
         {
             Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
             SceneManager.LoadScene(LoginSceneName);
@@ -105,7 +105,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             }
 
             // 4단계: JSON을 DTO로 읽고 올바른 7칸인지 확인한다
-            AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>(request.downloadHandler.text);
+            AttendanceRewardTableDTO table =
+                JsonUtility.FromJson<AttendanceRewardTableDTO>(request.downloadHandler.text);
             if (table == null)
             {
                 Debug.LogWarning("서버 출석 보상 표를 읽지 못해 SO 표를 씁니다.");

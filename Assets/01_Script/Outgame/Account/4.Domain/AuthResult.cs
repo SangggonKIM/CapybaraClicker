@@ -10,11 +10,17 @@ public sealed class AuthResult
     // 성공이면 null이다.
     public AuthFailReason? FailReason { get; }
 
-    public AuthResult(bool isSuccess, AuthFailReason? failReason)
+    public string Email { get; }
+
+    public string AccessToken { get; }
+
+    public AuthResult(bool isSuccess, AuthFailReason? failReason, string email = null, string accessToken = null)
     {
         // 생성자는 막아 두고 Success와 Fail로만 만든다.
         IsSuccess = isSuccess;
         FailReason = failReason;
+        Email = email;
+        AccessToken = accessToken;
     }
 
     public static AuthResult Success()

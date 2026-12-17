@@ -33,9 +33,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         // 싱글톤 초기화를 먼저 한다
         base.Awake();
 
-        // 로그인한 이메일이 없으면 경고를 남기고 로그인 씬으로 돌아간다
-        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
-        if (string.IsNullOrEmpty(email))
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsLoggedIn)
         {
             Debug.LogWarning("로그인한 이메일이 없어 LoginScene을 엽니다.");
             SceneManager.LoadScene(LoginSceneName);
