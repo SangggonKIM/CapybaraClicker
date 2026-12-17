@@ -12,6 +12,9 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     // 서버에서 한 번이라도 불러왔는지. 불러오기 전 빈 데이터로 서버를 덮어쓰지 않게 막는다
     private bool _isLoaded;
 
+    // 로그인으로 받은 접근 토큰. 서버 요청마다 Authorization 헤더로 보낸다
+    private readonly string _accessToken;
+
     public bool IsLoaded => _isLoaded;
 
     // 재화가 캐시에 기록되면 그 종류를 알린다
@@ -20,11 +23,16 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
     // 업그레이드 레벨이 캐시에 기록되면 알린다
     public event Action OnUpgradeRecorded;
 
+    public PlayerDataRepository(string accessToken)
+    {
+        _accessToken = accessToken;
+    }
+
     // 서버 로드/저장
     public async UniTask<PlayerDataLoadResult> LoadAsync()
     {
         // 1단계: 서버에 플레이어 데이터를 요청한다
-        ServerResponse response = await ServerApi.GetAsync("/player");
+        ServerResponse response = await ServerApi.GetAsync("/player", _accessToken);
 
         // 2단계: 응답을 결과로 바꾼다
         PlayerDataLoadResult result = ParseLoadResponse(response);
@@ -90,7 +98,7 @@ public class PlayerDataRepository : ICurrencyRepository, IUpgradeRepository
 
         // 2단계: 지금 캐시를 직렬화해 서버에 보낸다
         string json = JsonConvert.SerializeObject(_data);
-        ServerResponse response = await ServerApi.PostAsync("/player", json);
+        ServerResponse response = await ServerApi.PostAsync("/player", json, _accessToken);
 
         // 3단계: 결과를 남기고 돌려준다
         if (response.IsSuccess)

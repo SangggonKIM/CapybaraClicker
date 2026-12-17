@@ -101,6 +101,6 @@ public class PlayerDataLoadResponseTests
     public void 불러오기_전에는_불러온_상태가_아니다()
     {
         // 실행·확인: 새로 만든 저장소는 아직 불러오지 않은 상태여야 한다(이때 저장은 서버로 보내지 않는다).
-        Assert.That(new PlayerDataRepository().IsLoaded, Is.False);
+        Assert.That(new PlayerDataRepository("test-token").IsLoaded, Is.False);
     }
 }

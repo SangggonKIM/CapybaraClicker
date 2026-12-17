@@ -19,8 +19,8 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     public ICurrencyRepository CurrencyRepository => _repository;
     public IUpgradeRepository UpgradeRepository => _repository;
 
-    // 서버에서 플레이어 데이터를 불러왔는지
-    public bool IsLoaded => _repository.IsLoaded;
+    // 서버에서 플레이어 데이터를 불러왔는지. 저장소는 로그인 토큰을 받는 LoadAsync에서 만들어지므로 그 전에는 false다
+    public bool IsLoaded => _repository != null && _repository.IsLoaded;
 
     // 불러오기에 실패해 다시 시도하기 전에 몇 번째 재시도인지(1부터) 알린다
     public event Action<int> OnLoadRetrying;
@@ -28,12 +28,8 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     protected override void Awake()
     {
         base.Awake();
-        _repository = new PlayerDataRepository();
 
-        // 저장소에 기록된 변경을 받아 저장 시점을 정한다
-        _repository.OnCurrencyRecorded += HandleCurrencyRecorded;
-        _repository.OnUpgradeRecorded += HandleUpgradeRecorded;
-
+        // 저장소는 로그인 토큰이 있어야 만들 수 있으므로 LoadAsync에서 만든다
         DontDestroyOnLoad(gameObject);
     }
 
@@ -42,6 +38,29 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
         base.OnDestroy();
 
         // 저장소 알림 구독을 해제한다
+        UnbindRepository();
+    }
+
+    // 다 읽은 저장소를 매니저 저장소로 바꿔 끼우고, 기록된 변경을 받아 저장 시점을 정하도록 구독한다
+    private void BindRepository(PlayerDataRepository repository)
+    {
+        // 1단계: 이전 저장소가 있으면(다시 로그인한 경우) 구독을 해제한다
+        UnbindRepository();
+
+        // 2단계: 새 저장소로 바꾸고 구독한다
+        _repository = repository;
+        _repository.OnCurrencyRecorded += HandleCurrencyRecorded;
+        _repository.OnUpgradeRecorded += HandleUpgradeRecorded;
+    }
+
+    private void UnbindRepository()
+    {
+        // 저장소가 아직 없으면 할 일이 없다
+        if (_repository == null)
+        {
+            return;
+        }
+
         _repository.OnCurrencyRecorded -= HandleCurrencyRecorded;
         _repository.OnUpgradeRecorded -= HandleUpgradeRecorded;
     }
@@ -151,12 +170,16 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
         }
     }
 
-    // 서버에서 플레이어 데이터를 불러오고, 다시 보낼 만한 실패면 재시도 규칙대로 기다렸다 다시 시도한다.
+    // 로그인 토큰으로 서버에서 플레이어 데이터를 불러오고, 다시 보낼 만한 실패면 재시도 규칙대로 기다렸다 다시 시도한다.
     // 마지막 결과(성공 여부와 응답 코드)를 돌려준다. 기다리는 중에 취소되면 OperationCanceledException을 던진다.
     public async UniTask<PlayerDataLoadResult> LoadAsync(CancellationToken cancellationToken = default)
     {
+        // 0단계: 로그인한 계정의 토큰으로 새 저장소를 만든다. 다 읽기 전에는 매니저 저장소로 넘기지 않는다
+        string token = AccountManager.Instance.AccessToken;
+        PlayerDataRepository repository = new PlayerDataRepository(token);
+
         // 1단계: 첫 요청을 보낸다
-        PlayerDataLoadResult result = await _repository.LoadAsync();
+        PlayerDataLoadResult result = await repository.LoadAsync();
         int retryCount = 0;
 
         // 2단계: 실패했고 재시도 규칙이 허락하는 동안 반복한다
@@ -169,8 +192,12 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
             await UniTask.Delay(ServerRetryPolicy.GetDelay(retryCount), cancellationToken: cancellationToken);
 
             // 4단계: 다시 요청한다
-            result = await _repository.LoadAsync();
+            result = await repository.LoadAsync();
         }
+
+        // 5단계: 데이터를 모두 읽은 뒤 재화·업그레이드 매니저가 받아 갈 저장소로 넘긴다.
+        // 실패했으면 IsLoaded가 false라 이 저장소는 서버에 저장하지 않는다
+        BindRepository(repository);
 
         return result;
     }
