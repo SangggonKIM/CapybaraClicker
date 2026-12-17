@@ -37,10 +37,16 @@ public class LogInOrRegisterUseCase
         // 먼저 로그인을 시도한다.
         AuthResult result = await AccountManager.Instance.LogIn(account);
 
-        // 가입되지 않은 계정이면 새로 가입시킨다.
-        if (result.FailReason == AuthFailReason.AccountNotFound)
+        // 서버는 없는 이메일과 틀린 비밀번호를 똑같이 401로 알려 주므로, 둘 다 가입을 시도해 본다.
+        if (result.FailReason == AuthFailReason.AccountNotFound || result.FailReason == AuthFailReason.WrongPassword)
         {
             result = await AccountManager.Instance.Register(account);
+
+            // 이미 가입된 이메일이면 비밀번호가 틀린 것이다.
+            if (result.FailReason == AuthFailReason.EmailAlreadyExists)
+            {
+                result = AuthResult.Fail(AuthFailReason.WrongPassword);
+            }
         }
 
         // 결과를 그대로 돌려준다.
