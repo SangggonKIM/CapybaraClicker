@@ -363,6 +363,9 @@ GameObject:
   - component: {fileID: 6363419541631180454}
   - component: {fileID: 1345526053133091565}
   - component: {fileID: 2496893220633724027}
+  - component: {fileID: 2224192758589478287}
+  - component: {fileID: 5743106484287799605}
+  - component: {fileID: 4523824625943209085}
   m_Layer: 5
   m_Name: UI_NoticeDetailPopup
   m_TagString: Untagged
@@ -428,6 +431,65 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!223 &2224192758589478287
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636620244383380234}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 31
+  m_TargetDisplay: 0
+--- !u!114 &5743106484287799605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636620244383380234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!114 &4523824625943209085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1636620244383380234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9542fe6eac8e05647b50f9d708a51c61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_NoticeDetailPopup
+  _tag: {fileID: 4361166291835873582}
+  _subjectText: {fileID: 5720541459329917365}
+  _bodyText: {fileID: 2036703747627026875}
+  _bodyScroll: {fileID: 5873650620115251544}
+  _listButton: {fileID: 807224527055634364}
+  _closeButton: {fileID: 5168368370810567676}
+  _listPopup: {fileID: 0}
 --- !u!1 &1664275038877837392
 GameObject:
   m_ObjectHideFlags: 0
@@ -546,8 +608,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 13.5, y: 2.5}
-  m_SizeDelta: {x: 78, y: 41}
+  m_AnchoredPosition: {x: 0, y: 2.5}
+  m_SizeDelta: {x: 113, y: 41}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5011635264319071302
 CanvasRenderer:
@@ -611,8 +673,8 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 4096
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -1146,6 +1208,7 @@ GameObject:
   - component: {fileID: 2627302773886620526}
   - component: {fileID: 2323851019141902040}
   - component: {fileID: 2228283331151950130}
+  - component: {fileID: 4361166291835873582}
   m_Layer: 5
   m_Name: Tag
   m_TagString: Untagged
@@ -1211,6 +1274,23 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &4361166291835873582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3683716258673732635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96b413cc970b31a449da7b7fee3f91a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UI_NoticeTag
+  _image: {fileID: 2228283331151950130}
+  _label: {fileID: 9034636031965095187}
+  _noticeSprite: {fileID: 21300000, guid: aff9d3c7f2d04bbab60332acb9f006b7, type: 3}
+  _eventSprite: {fileID: 21300000, guid: b2145d8245644b6da98278d9e6f2a887, type: 3}
+  _updateSprite: {fileID: 21300000, guid: 3028b33b9ec14189a1765145b21498a5, type: 3}
 --- !u!1 &3833400542565392894
 GameObject:
   m_ObjectHideFlags: 0
